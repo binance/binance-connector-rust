@@ -31,6 +31,10 @@ const HAS_TIME_UNIT: bool = false;
 
 #[async_trait]
 pub trait TradeApi: Send + Sync {
+    async fn cancel_all_cm_algo_open_orders(
+        &self,
+        params: CancelAllCmAlgoOpenOrdersParams,
+    ) -> anyhow::Result<RestApiResponse<models::CancelAllCmAlgoOpenOrdersResponse>>;
     async fn cancel_all_cm_open_conditional_orders(
         &self,
         params: CancelAllCmOpenConditionalOrdersParams,
@@ -47,6 +51,10 @@ pub trait TradeApi: Send + Sync {
         &self,
         params: CancelAllUmOpenOrdersParams,
     ) -> anyhow::Result<RestApiResponse<models::CancelAllUmOpenOrdersResponse>>;
+    async fn cancel_cm_algo_order(
+        &self,
+        params: CancelCmAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::CancelCmAlgoOrderResponse>>;
     async fn cancel_cm_conditional_order(
         &self,
         params: CancelCmConditionalOrderParams,
@@ -121,6 +129,10 @@ pub trait TradeApi: Send + Sync {
         &self,
         params: ModifyUmOrderParams,
     ) -> anyhow::Result<RestApiResponse<models::ModifyUmOrderResponse>>;
+    async fn new_cm_algo_order(
+        &self,
+        params: NewCmAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::NewCmAlgoOrderResponse>>;
     async fn new_cm_conditional_order(
         &self,
         params: NewCmConditionalOrderParams,
@@ -149,6 +161,10 @@ pub trait TradeApi: Send + Sync {
         &self,
         params: QueryAllCmOrdersParams,
     ) -> anyhow::Result<RestApiResponse<Vec<models::QueryAllCmOrdersResponseInner>>>;
+    async fn query_all_current_cm_open_algo_orders(
+        &self,
+        params: QueryAllCurrentCmOpenAlgoOrdersParams,
+    ) -> anyhow::Result<RestApiResponse<Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>>>;
     async fn query_all_current_cm_open_conditional_orders(
         &self,
         params: QueryAllCurrentCmOpenConditionalOrdersParams,
@@ -175,6 +191,10 @@ pub trait TradeApi: Send + Sync {
         &self,
         params: QueryAllUmOrdersParams,
     ) -> anyhow::Result<RestApiResponse<Vec<models::QueryAllCurrentUmOpenOrdersResponseInner>>>;
+    async fn query_cm_algo_order_history(
+        &self,
+        params: QueryCmAlgoOrderHistoryParams,
+    ) -> anyhow::Result<RestApiResponse<Vec<models::QueryCmAlgoOrderHistoryResponseInner>>>;
     async fn query_cm_conditional_order_history(
         &self,
         params: QueryCmConditionalOrderHistoryParams,
@@ -187,6 +207,10 @@ pub trait TradeApi: Send + Sync {
         &self,
         params: QueryCmOrderParams,
     ) -> anyhow::Result<RestApiResponse<models::QueryCmOrderResponse>>;
+    async fn query_current_cm_open_algo_order(
+        &self,
+        params: QueryCurrentCmOpenAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::QueryCurrentCmOpenAlgoOrderResponse>>;
     async fn query_current_cm_open_conditional_order(
         &self,
         params: QueryCurrentCmOpenConditionalOrderParams,
@@ -580,6 +604,434 @@ impl std::str::FromStr for ModifyUmOrderPriceMatchEnum {
             "QUEUE_10" => Ok(Self::Queue10),
             "QUEUE_20" => Ok(Self::Queue20),
             other => Err(format!("invalid ModifyUmOrderPriceMatchEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderAlgoTypeEnum {
+    #[serde(rename = "CONDITIONAL")]
+    Conditional,
+}
+
+impl NewCmAlgoOrderAlgoTypeEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Conditional => "CONDITIONAL",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderAlgoTypeEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "CONDITIONAL" => Ok(Self::Conditional),
+            other => Err(format!("invalid NewCmAlgoOrderAlgoTypeEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderSideEnum {
+    #[serde(rename = "BUY")]
+    Buy,
+    #[serde(rename = "SELL")]
+    Sell,
+}
+
+impl NewCmAlgoOrderSideEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Buy => "BUY",
+            Self::Sell => "SELL",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderSideEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "BUY" => Ok(Self::Buy),
+            "SELL" => Ok(Self::Sell),
+            other => Err(format!("invalid NewCmAlgoOrderSideEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderTypeEnum {
+    #[serde(rename = "STOP")]
+    Stop,
+    #[serde(rename = "TAKE_PROFIT")]
+    TakeProfit,
+    #[serde(rename = "STOP_MARKET")]
+    StopMarket,
+    #[serde(rename = "TAKE_PROFIT_MARKET")]
+    TakeProfitMarket,
+    #[serde(rename = "TRAILING_STOP_MARKET")]
+    TrailingStopMarket,
+}
+
+impl NewCmAlgoOrderTypeEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Stop => "STOP",
+            Self::TakeProfit => "TAKE_PROFIT",
+            Self::StopMarket => "STOP_MARKET",
+            Self::TakeProfitMarket => "TAKE_PROFIT_MARKET",
+            Self::TrailingStopMarket => "TRAILING_STOP_MARKET",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderTypeEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "STOP" => Ok(Self::Stop),
+            "TAKE_PROFIT" => Ok(Self::TakeProfit),
+            "STOP_MARKET" => Ok(Self::StopMarket),
+            "TAKE_PROFIT_MARKET" => Ok(Self::TakeProfitMarket),
+            "TRAILING_STOP_MARKET" => Ok(Self::TrailingStopMarket),
+            other => Err(format!("invalid NewCmAlgoOrderTypeEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderPositionSideEnum {
+    #[serde(rename = "BOTH")]
+    Both,
+    #[serde(rename = "LONG")]
+    Long,
+    #[serde(rename = "SHORT")]
+    Short,
+}
+
+impl NewCmAlgoOrderPositionSideEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Both => "BOTH",
+            Self::Long => "LONG",
+            Self::Short => "SHORT",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderPositionSideEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "BOTH" => Ok(Self::Both),
+            "LONG" => Ok(Self::Long),
+            "SHORT" => Ok(Self::Short),
+            other => Err(format!("invalid NewCmAlgoOrderPositionSideEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderTimeInForceEnum {
+    #[serde(rename = "IOC")]
+    Ioc,
+    #[serde(rename = "GTC")]
+    Gtc,
+    #[serde(rename = "FOK")]
+    Fok,
+    #[serde(rename = "GTX")]
+    Gtx,
+}
+
+impl NewCmAlgoOrderTimeInForceEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Ioc => "IOC",
+            Self::Gtc => "GTC",
+            Self::Fok => "FOK",
+            Self::Gtx => "GTX",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderTimeInForceEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "IOC" => Ok(Self::Ioc),
+            "GTC" => Ok(Self::Gtc),
+            "FOK" => Ok(Self::Fok),
+            "GTX" => Ok(Self::Gtx),
+            other => Err(format!("invalid NewCmAlgoOrderTimeInForceEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderWorkingTypeEnum {
+    #[serde(rename = "MARK_PRICE")]
+    MarkPrice,
+    #[serde(rename = "CONTRACT_PRICE")]
+    ContractPrice,
+}
+
+impl NewCmAlgoOrderWorkingTypeEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::MarkPrice => "MARK_PRICE",
+            Self::ContractPrice => "CONTRACT_PRICE",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderWorkingTypeEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "MARK_PRICE" => Ok(Self::MarkPrice),
+            "CONTRACT_PRICE" => Ok(Self::ContractPrice),
+            other => Err(format!("invalid NewCmAlgoOrderWorkingTypeEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderPriceMatchEnum {
+    #[serde(rename = "OPPONENT")]
+    Opponent,
+    #[serde(rename = "OPPONENT_5")]
+    Opponent5,
+    #[serde(rename = "OPPONENT_10")]
+    Opponent10,
+    #[serde(rename = "OPPONENT_20")]
+    Opponent20,
+    #[serde(rename = "QUEUE")]
+    Queue,
+    #[serde(rename = "QUEUE_5")]
+    Queue5,
+    #[serde(rename = "QUEUE_10")]
+    Queue10,
+    #[serde(rename = "QUEUE_20")]
+    Queue20,
+}
+
+impl NewCmAlgoOrderPriceMatchEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Opponent => "OPPONENT",
+            Self::Opponent5 => "OPPONENT_5",
+            Self::Opponent10 => "OPPONENT_10",
+            Self::Opponent20 => "OPPONENT_20",
+            Self::Queue => "QUEUE",
+            Self::Queue5 => "QUEUE_5",
+            Self::Queue10 => "QUEUE_10",
+            Self::Queue20 => "QUEUE_20",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderPriceMatchEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "OPPONENT" => Ok(Self::Opponent),
+            "OPPONENT_5" => Ok(Self::Opponent5),
+            "OPPONENT_10" => Ok(Self::Opponent10),
+            "OPPONENT_20" => Ok(Self::Opponent20),
+            "QUEUE" => Ok(Self::Queue),
+            "QUEUE_5" => Ok(Self::Queue5),
+            "QUEUE_10" => Ok(Self::Queue10),
+            "QUEUE_20" => Ok(Self::Queue20),
+            other => Err(format!("invalid NewCmAlgoOrderPriceMatchEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderClosePositionEnum {
+    #[serde(rename = "true")]
+    True,
+    #[serde(rename = "false")]
+    False,
+}
+
+impl NewCmAlgoOrderClosePositionEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::True => "true",
+            Self::False => "false",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderClosePositionEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "true" => Ok(Self::True),
+            "false" => Ok(Self::False),
+            other => Err(format!("invalid NewCmAlgoOrderClosePositionEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderPriceProtectEnum {
+    #[serde(rename = "true")]
+    True,
+    #[serde(rename = "false")]
+    False,
+}
+
+impl NewCmAlgoOrderPriceProtectEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::True => "true",
+            Self::False => "false",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderPriceProtectEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "true" => Ok(Self::True),
+            "false" => Ok(Self::False),
+            other => Err(format!("invalid NewCmAlgoOrderPriceProtectEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderReduceOnlyEnum {
+    #[serde(rename = "true")]
+    True,
+    #[serde(rename = "false")]
+    False,
+}
+
+impl NewCmAlgoOrderReduceOnlyEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::True => "true",
+            Self::False => "false",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderReduceOnlyEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "true" => Ok(Self::True),
+            "false" => Ok(Self::False),
+            other => Err(format!("invalid NewCmAlgoOrderReduceOnlyEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderNewOrderRespTypeEnum {
+    #[serde(rename = "ACK")]
+    Ack,
+    #[serde(rename = "RESULT")]
+    Result,
+}
+
+impl NewCmAlgoOrderNewOrderRespTypeEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Ack => "ACK",
+            Self::Result => "RESULT",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderNewOrderRespTypeEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "ACK" => Ok(Self::Ack),
+            "RESULT" => Ok(Self::Result),
+            other => Err(format!("invalid NewCmAlgoOrderNewOrderRespTypeEnum: {}", other).into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum NewCmAlgoOrderSelfTradePreventionModeEnum {
+    #[serde(rename = "NONE")]
+    None,
+    #[serde(rename = "EXPIRE_TAKER")]
+    ExpireTaker,
+    #[serde(rename = "EXPIRE_MAKER")]
+    ExpireMaker,
+    #[serde(rename = "EXPIRE_BOTH")]
+    ExpireBoth,
+}
+
+impl NewCmAlgoOrderSelfTradePreventionModeEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::None => "NONE",
+            Self::ExpireTaker => "EXPIRE_TAKER",
+            Self::ExpireMaker => "EXPIRE_MAKER",
+            Self::ExpireBoth => "EXPIRE_BOTH",
+        }
+    }
+}
+
+impl std::str::FromStr for NewCmAlgoOrderSelfTradePreventionModeEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "NONE" => Ok(Self::None),
+            "EXPIRE_TAKER" => Ok(Self::ExpireTaker),
+            "EXPIRE_MAKER" => Ok(Self::ExpireMaker),
+            "EXPIRE_BOTH" => Ok(Self::ExpireBoth),
+            other => Err(format!(
+                "invalid NewCmAlgoOrderSelfTradePreventionModeEnum: {}",
+                other
+            )
+            .into()),
         }
     }
 }
@@ -2118,6 +2570,40 @@ impl std::str::FromStr for ToggleBnbBurnOnUmFuturesTradeFeeBurnEnum {
     }
 }
 
+/// Request parameters for the [`cancel_all_cm_algo_open_orders`] operation.
+///
+/// This struct holds all of the inputs you can pass when calling
+/// [`cancel_all_cm_algo_open_orders`](#method.cancel_all_cm_algo_open_orders).
+#[derive(Clone, Debug, Builder, Deserialize)]
+#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
+pub struct CancelAllCmAlgoOpenOrdersParams {
+    /// Symbol
+    ///
+    /// This field is **required.
+    #[builder(setter(into))]
+    #[serde(rename = "symbol")]
+    pub symbol: String,
+    ///
+    /// The `recv_window` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "recvWindow", default)]
+    pub recv_window: Option<i64>,
+}
+
+impl CancelAllCmAlgoOpenOrdersParams {
+    /// Create a builder for [`cancel_all_cm_algo_open_orders`].
+    ///
+    /// Required parameters:
+    ///
+    /// * `symbol` — Symbol
+    ///
+    #[must_use]
+    pub fn builder(symbol: String) -> CancelAllCmAlgoOpenOrdersParamsBuilder {
+        CancelAllCmAlgoOpenOrdersParamsBuilder::default().symbol(symbol)
+    }
+}
 /// Request parameters for the [`cancel_all_cm_open_conditional_orders`] operation.
 ///
 /// This struct holds all of the inputs you can pass when calling
@@ -2252,6 +2738,42 @@ impl CancelAllUmOpenOrdersParams {
     #[must_use]
     pub fn builder(symbol: String) -> CancelAllUmOpenOrdersParamsBuilder {
         CancelAllUmOpenOrdersParamsBuilder::default().symbol(symbol)
+    }
+}
+/// Request parameters for the [`cancel_cm_algo_order`] operation.
+///
+/// This struct holds all of the inputs you can pass when calling
+/// [`cancel_cm_algo_order`](#method.cancel_cm_algo_order).
+#[derive(Clone, Debug, Builder, Deserialize, Default)]
+#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
+pub struct CancelCmAlgoOrderParams {
+    /// Algo order ID
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "algoId", default)]
+    pub algo_id: Option<i64>,
+    /// Client algo order ID
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "clientAlgoId", default)]
+    pub client_algo_id: Option<String>,
+    ///
+    /// The `recv_window` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "recvWindow", default)]
+    pub recv_window: Option<i64>,
+}
+
+impl CancelCmAlgoOrderParams {
+    /// Create a builder for [`cancel_cm_algo_order`].
+    ///
+    #[must_use]
+    pub fn builder() -> CancelCmAlgoOrderParamsBuilder {
+        CancelCmAlgoOrderParamsBuilder::default()
     }
 }
 /// Request parameters for the [`cancel_cm_conditional_order`] operation.
@@ -3230,6 +3752,165 @@ impl ModifyUmOrderParams {
             .price(price)
     }
 }
+/// Request parameters for the [`new_cm_algo_order`] operation.
+///
+/// This struct holds all of the inputs you can pass when calling
+/// [`new_cm_algo_order`](#method.new_cm_algo_order).
+#[derive(Clone, Debug, Builder, Deserialize)]
+#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
+pub struct NewCmAlgoOrderParams {
+    /// Only support `CONDITIONAL`
+    ///
+    /// This field is **required.
+    #[builder(setter(into))]
+    #[serde(rename = "algoType")]
+    pub algo_type: NewCmAlgoOrderAlgoTypeEnum,
+    ///
+    /// The `symbol` parameter.
+    ///
+    /// This field is **required.
+    #[builder(setter(into))]
+    #[serde(rename = "symbol")]
+    pub symbol: String,
+    ///
+    /// The `side` parameter.
+    ///
+    /// This field is **required.
+    #[builder(setter(into))]
+    #[serde(rename = "side")]
+    pub side: NewCmAlgoOrderSideEnum,
+    /// Conditional order type
+    ///
+    /// This field is **required.
+    #[builder(setter(into))]
+    #[serde(rename = "type")]
+    pub r#type: NewCmAlgoOrderTypeEnum,
+    /// Default `BOTH` for One-way Mode; `LONG` or `SHORT` for Hedge Mode
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "positionSide", default)]
+    pub position_side: Option<NewCmAlgoOrderPositionSideEnum>,
+    ///
+    /// The `time_in_force` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "timeInForce", default)]
+    pub time_in_force: Option<NewCmAlgoOrderTimeInForceEnum>,
+    /// Order quantity measured by contract number. Cannot be sent with `closePosition`=`true`(Close-All)
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "quantity", default)]
+    pub quantity: Option<rust_decimal::Decimal>,
+    /// Order price
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "price", default)]
+    pub price: Option<rust_decimal::Decimal>,
+    /// Trigger price
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "triggerPrice", default)]
+    pub trigger_price: Option<rust_decimal::Decimal>,
+    /// Trigger price type. Default `CONTRACT_PRICE`
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "workingType", default)]
+    pub working_type: Option<NewCmAlgoOrderWorkingTypeEnum>,
+    /// Can't be passed together with `price`
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "priceMatch", default)]
+    pub price_match: Option<NewCmAlgoOrderPriceMatchEnum>,
+    /// Close-All, used with `STOP_MARKET` or `TAKE_PROFIT_MARKET`.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "closePosition", default)]
+    pub close_position: Option<NewCmAlgoOrderClosePositionEnum>,
+    /// Price protection. Default `false`
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "priceProtect", default)]
+    pub price_protect: Option<NewCmAlgoOrderPriceProtectEnum>,
+    /// Cannot be sent in Hedge Mode; cannot be sent with `closePosition`=`true`
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "reduceOnly", default)]
+    pub reduce_only: Option<NewCmAlgoOrderReduceOnlyEnum>,
+    /// Used with `TRAILING_STOP_MARKET`, default as latest price
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "activatePrice", default)]
+    pub activate_price: Option<rust_decimal::Decimal>,
+    /// Used with `TRAILING_STOP_MARKET`, min 0.1, max 20 (1 = 1%)
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "callbackRate", default)]
+    pub callback_rate: Option<rust_decimal::Decimal>,
+    /// Unique id among open orders. Auto-generated if not sent
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "clientAlgoId", default)]
+    pub client_algo_id: Option<String>,
+    ///
+    /// The `new_order_resp_type` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "newOrderRespType", default)]
+    pub new_order_resp_type: Option<NewCmAlgoOrderNewOrderRespTypeEnum>,
+    ///
+    /// The `self_trade_prevention_mode` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "selfTradePreventionMode", default)]
+    pub self_trade_prevention_mode: Option<NewCmAlgoOrderSelfTradePreventionModeEnum>,
+    ///
+    /// The `recv_window` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "recvWindow", default)]
+    pub recv_window: Option<i64>,
+}
+
+impl NewCmAlgoOrderParams {
+    /// Create a builder for [`new_cm_algo_order`].
+    ///
+    /// Required parameters:
+    ///
+    /// * `algo_type` — Only support `CONDITIONAL`
+    /// * `symbol` — String
+    /// * `side` — String
+    /// * `r#type` — Conditional order type
+    ///
+    #[must_use]
+    pub fn builder(
+        algo_type: NewCmAlgoOrderAlgoTypeEnum,
+        symbol: String,
+        side: NewCmAlgoOrderSideEnum,
+        r#type: NewCmAlgoOrderTypeEnum,
+    ) -> NewCmAlgoOrderParamsBuilder {
+        NewCmAlgoOrderParamsBuilder::default()
+            .algo_type(algo_type)
+            .symbol(symbol)
+            .side(side)
+            .r#type(r#type)
+    }
+}
 /// Request parameters for the [`new_cm_conditional_order`] operation.
 ///
 /// This struct holds all of the inputs you can pass when calling
@@ -3988,6 +4669,51 @@ impl QueryAllCmOrdersParams {
         QueryAllCmOrdersParamsBuilder::default()
     }
 }
+/// Request parameters for the [`query_all_current_cm_open_algo_orders`] operation.
+///
+/// This struct holds all of the inputs you can pass when calling
+/// [`query_all_current_cm_open_algo_orders`](#method.query_all_current_cm_open_algo_orders).
+#[derive(Clone, Debug, Builder, Deserialize, Default)]
+#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
+pub struct QueryAllCurrentCmOpenAlgoOrdersParams {
+    ///
+    /// The `algo_type` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "algoType", default)]
+    pub algo_type: Option<String>,
+    ///
+    /// The `symbol` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "symbol", default)]
+    pub symbol: Option<String>,
+    ///
+    /// The `algo_id` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "algoId", default)]
+    pub algo_id: Option<i64>,
+    ///
+    /// The `recv_window` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "recvWindow", default)]
+    pub recv_window: Option<i64>,
+}
+
+impl QueryAllCurrentCmOpenAlgoOrdersParams {
+    /// Create a builder for [`query_all_current_cm_open_algo_orders`].
+    ///
+    #[must_use]
+    pub fn builder() -> QueryAllCurrentCmOpenAlgoOrdersParamsBuilder {
+        QueryAllCurrentCmOpenAlgoOrdersParamsBuilder::default()
+    }
+}
 /// Request parameters for the [`query_all_current_cm_open_conditional_orders`] operation.
 ///
 /// This struct holds all of the inputs you can pass when calling
@@ -4250,6 +4976,67 @@ impl QueryAllUmOrdersParams {
         QueryAllUmOrdersParamsBuilder::default().symbol(symbol)
     }
 }
+/// Request parameters for the [`query_cm_algo_order_history`] operation.
+///
+/// This struct holds all of the inputs you can pass when calling
+/// [`query_cm_algo_order_history`](#method.query_cm_algo_order_history).
+#[derive(Clone, Debug, Builder, Deserialize)]
+#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
+pub struct QueryCmAlgoOrderHistoryParams {
+    ///
+    /// The `symbol` parameter.
+    ///
+    /// This field is **required.
+    #[builder(setter(into))]
+    #[serde(rename = "symbol")]
+    pub symbol: String,
+    /// Only return orders >= this algoId
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "algoId", default)]
+    pub algo_id: Option<i64>,
+    ///
+    /// The `start_time` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "startTime", default)]
+    pub start_time: Option<i64>,
+    ///
+    /// The `end_time` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "endTime", default)]
+    pub end_time: Option<i64>,
+    /// Default 500; max 1000
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "limit", default)]
+    pub limit: Option<i64>,
+    ///
+    /// The `recv_window` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "recvWindow", default)]
+    pub recv_window: Option<i64>,
+}
+
+impl QueryCmAlgoOrderHistoryParams {
+    /// Create a builder for [`query_cm_algo_order_history`].
+    ///
+    /// Required parameters:
+    ///
+    /// * `symbol` — String
+    ///
+    #[must_use]
+    pub fn builder(symbol: String) -> QueryCmAlgoOrderHistoryParamsBuilder {
+        QueryCmAlgoOrderHistoryParamsBuilder::default().symbol(symbol)
+    }
+}
 /// Request parameters for the [`query_cm_conditional_order_history`] operation.
 ///
 /// This struct holds all of the inputs you can pass when calling
@@ -4408,6 +5195,42 @@ impl QueryCmOrderParams {
     #[must_use]
     pub fn builder(symbol: String) -> QueryCmOrderParamsBuilder {
         QueryCmOrderParamsBuilder::default().symbol(symbol)
+    }
+}
+/// Request parameters for the [`query_current_cm_open_algo_order`] operation.
+///
+/// This struct holds all of the inputs you can pass when calling
+/// [`query_current_cm_open_algo_order`](#method.query_current_cm_open_algo_order).
+#[derive(Clone, Debug, Builder, Deserialize, Default)]
+#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
+pub struct QueryCurrentCmOpenAlgoOrderParams {
+    /// Algo order ID
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "algoId", default)]
+    pub algo_id: Option<i64>,
+    /// Client algo order ID
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "clientAlgoId", default)]
+    pub client_algo_id: Option<String>,
+    ///
+    /// The `recv_window` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "recvWindow", default)]
+    pub recv_window: Option<i64>,
+}
+
+impl QueryCurrentCmOpenAlgoOrderParams {
+    /// Create a builder for [`query_current_cm_open_algo_order`].
+    ///
+    #[must_use]
+    pub fn builder() -> QueryCurrentCmOpenAlgoOrderParamsBuilder {
+        QueryCurrentCmOpenAlgoOrderParamsBuilder::default()
     }
 }
 /// Request parameters for the [`query_current_cm_open_conditional_order`] operation.
@@ -5229,6 +6052,40 @@ impl UmPositionAdlQuantileEstimationParams {
 
 #[async_trait]
 impl TradeApi for TradeApiClient {
+    async fn cancel_all_cm_algo_open_orders(
+        &self,
+        params: CancelAllCmAlgoOpenOrdersParams,
+    ) -> anyhow::Result<RestApiResponse<models::CancelAllCmAlgoOpenOrdersResponse>> {
+        let CancelAllCmAlgoOpenOrdersParams {
+            symbol,
+            recv_window,
+        } = params;
+
+        let mut query_params = BTreeMap::new();
+        let body_params = BTreeMap::new();
+
+        query_params.insert("symbol".to_string(), json!(symbol));
+
+        if let Some(rw) = recv_window {
+            query_params.insert("recvWindow".to_string(), json!(rw));
+        }
+
+        send_request::<models::CancelAllCmAlgoOpenOrdersResponse>(
+            &self.configuration,
+            "/papi/v1/cm/algo/allOpenOrders",
+            reqwest::Method::DELETE,
+            query_params,
+            body_params,
+            if HAS_TIME_UNIT {
+                self.configuration.time_unit
+            } else {
+                None
+            },
+            true,
+        )
+        .await
+    }
+
     async fn cancel_all_cm_open_conditional_orders(
         &self,
         params: CancelAllCmOpenConditionalOrdersParams,
@@ -5352,6 +6209,47 @@ impl TradeApi for TradeApiClient {
         send_request::<models::CancelAllUmOpenOrdersResponse>(
             &self.configuration,
             "/papi/v1/um/allOpenOrders",
+            reqwest::Method::DELETE,
+            query_params,
+            body_params,
+            if HAS_TIME_UNIT {
+                self.configuration.time_unit
+            } else {
+                None
+            },
+            true,
+        )
+        .await
+    }
+
+    async fn cancel_cm_algo_order(
+        &self,
+        params: CancelCmAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::CancelCmAlgoOrderResponse>> {
+        let CancelCmAlgoOrderParams {
+            algo_id,
+            client_algo_id,
+            recv_window,
+        } = params;
+
+        let mut query_params = BTreeMap::new();
+        let body_params = BTreeMap::new();
+
+        if let Some(rw) = algo_id {
+            query_params.insert("algoId".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = client_algo_id {
+            query_params.insert("clientAlgoId".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = recv_window {
+            query_params.insert("recvWindow".to_string(), json!(rw));
+        }
+
+        send_request::<models::CancelCmAlgoOrderResponse>(
+            &self.configuration,
+            "/papi/v1/cm/algo/order",
             reqwest::Method::DELETE,
             query_params,
             body_params,
@@ -6222,6 +7120,124 @@ impl TradeApi for TradeApiClient {
         .await
     }
 
+    async fn new_cm_algo_order(
+        &self,
+        params: NewCmAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::NewCmAlgoOrderResponse>> {
+        let NewCmAlgoOrderParams {
+            algo_type,
+            symbol,
+            side,
+            r#type,
+            position_side,
+            time_in_force,
+            quantity,
+            price,
+            trigger_price,
+            working_type,
+            price_match,
+            close_position,
+            price_protect,
+            reduce_only,
+            activate_price,
+            callback_rate,
+            client_algo_id,
+            new_order_resp_type,
+            self_trade_prevention_mode,
+            recv_window,
+        } = params;
+
+        let mut query_params = BTreeMap::new();
+        let body_params = BTreeMap::new();
+
+        query_params.insert("algoType".to_string(), json!(algo_type));
+
+        query_params.insert("symbol".to_string(), json!(symbol));
+
+        query_params.insert("side".to_string(), json!(side));
+
+        if let Some(rw) = position_side {
+            query_params.insert("positionSide".to_string(), json!(rw));
+        }
+
+        query_params.insert("type".to_string(), json!(r#type));
+
+        if let Some(rw) = time_in_force {
+            query_params.insert("timeInForce".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = quantity {
+            query_params.insert("quantity".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = price {
+            query_params.insert("price".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = trigger_price {
+            query_params.insert("triggerPrice".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = working_type {
+            query_params.insert("workingType".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = price_match {
+            query_params.insert("priceMatch".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = close_position {
+            query_params.insert("closePosition".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = price_protect {
+            query_params.insert("priceProtect".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = reduce_only {
+            query_params.insert("reduceOnly".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = activate_price {
+            query_params.insert("activatePrice".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = callback_rate {
+            query_params.insert("callbackRate".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = client_algo_id {
+            query_params.insert("clientAlgoId".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = new_order_resp_type {
+            query_params.insert("newOrderRespType".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = self_trade_prevention_mode {
+            query_params.insert("selfTradePreventionMode".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = recv_window {
+            query_params.insert("recvWindow".to_string(), json!(rw));
+        }
+
+        send_request::<models::NewCmAlgoOrderResponse>(
+            &self.configuration,
+            "/papi/v1/cm/algo/order",
+            reqwest::Method::POST,
+            query_params,
+            body_params,
+            if HAS_TIME_UNIT {
+                self.configuration.time_unit
+            } else {
+                None
+            },
+            true,
+        )
+        .await
+    }
+
     async fn new_cm_conditional_order(
         &self,
         params: NewCmConditionalOrderParams,
@@ -6823,6 +7839,53 @@ impl TradeApi for TradeApiClient {
         .await
     }
 
+    async fn query_all_current_cm_open_algo_orders(
+        &self,
+        params: QueryAllCurrentCmOpenAlgoOrdersParams,
+    ) -> anyhow::Result<RestApiResponse<Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>>>
+    {
+        let QueryAllCurrentCmOpenAlgoOrdersParams {
+            algo_type,
+            symbol,
+            algo_id,
+            recv_window,
+        } = params;
+
+        let mut query_params = BTreeMap::new();
+        let body_params = BTreeMap::new();
+
+        if let Some(rw) = algo_type {
+            query_params.insert("algoType".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = symbol {
+            query_params.insert("symbol".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = algo_id {
+            query_params.insert("algoId".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = recv_window {
+            query_params.insert("recvWindow".to_string(), json!(rw));
+        }
+
+        send_request::<Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>>(
+            &self.configuration,
+            "/papi/v1/cm/algo/openAlgoOrders",
+            reqwest::Method::GET,
+            query_params,
+            body_params,
+            if HAS_TIME_UNIT {
+                self.configuration.time_unit
+            } else {
+                None
+            },
+            true,
+        )
+        .await
+    }
+
     async fn query_all_current_cm_open_conditional_orders(
         &self,
         params: QueryAllCurrentCmOpenConditionalOrdersParams,
@@ -7096,6 +8159,60 @@ impl TradeApi for TradeApiClient {
         .await
     }
 
+    async fn query_cm_algo_order_history(
+        &self,
+        params: QueryCmAlgoOrderHistoryParams,
+    ) -> anyhow::Result<RestApiResponse<Vec<models::QueryCmAlgoOrderHistoryResponseInner>>> {
+        let QueryCmAlgoOrderHistoryParams {
+            symbol,
+            algo_id,
+            start_time,
+            end_time,
+            limit,
+            recv_window,
+        } = params;
+
+        let mut query_params = BTreeMap::new();
+        let body_params = BTreeMap::new();
+
+        query_params.insert("symbol".to_string(), json!(symbol));
+
+        if let Some(rw) = algo_id {
+            query_params.insert("algoId".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = start_time {
+            query_params.insert("startTime".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = end_time {
+            query_params.insert("endTime".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = limit {
+            query_params.insert("limit".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = recv_window {
+            query_params.insert("recvWindow".to_string(), json!(rw));
+        }
+
+        send_request::<Vec<models::QueryCmAlgoOrderHistoryResponseInner>>(
+            &self.configuration,
+            "/papi/v1/cm/algo/allAlgoOrders",
+            reqwest::Method::GET,
+            query_params,
+            body_params,
+            if HAS_TIME_UNIT {
+                self.configuration.time_unit
+            } else {
+                None
+            },
+            true,
+        )
+        .await
+    }
+
     async fn query_cm_conditional_order_history(
         &self,
         params: QueryCmConditionalOrderHistoryParams,
@@ -7230,6 +8347,47 @@ impl TradeApi for TradeApiClient {
         send_request::<models::QueryCmOrderResponse>(
             &self.configuration,
             "/papi/v1/cm/order",
+            reqwest::Method::GET,
+            query_params,
+            body_params,
+            if HAS_TIME_UNIT {
+                self.configuration.time_unit
+            } else {
+                None
+            },
+            true,
+        )
+        .await
+    }
+
+    async fn query_current_cm_open_algo_order(
+        &self,
+        params: QueryCurrentCmOpenAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::QueryCurrentCmOpenAlgoOrderResponse>> {
+        let QueryCurrentCmOpenAlgoOrderParams {
+            algo_id,
+            client_algo_id,
+            recv_window,
+        } = params;
+
+        let mut query_params = BTreeMap::new();
+        let body_params = BTreeMap::new();
+
+        if let Some(rw) = algo_id {
+            query_params.insert("algoId".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = client_algo_id {
+            query_params.insert("clientAlgoId".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = recv_window {
+            query_params.insert("recvWindow".to_string(), json!(rw));
+        }
+
+        send_request::<models::QueryCurrentCmOpenAlgoOrderResponse>(
+            &self.configuration,
+            "/papi/v1/cm/algo/algoOrder",
             reqwest::Method::GET,
             query_params,
             body_params,
@@ -8094,6 +9252,37 @@ mod tests {
 
     #[async_trait]
     impl TradeApi for MockTradeApiClient {
+        async fn cancel_all_cm_algo_open_orders(
+            &self,
+            _params: CancelAllCmAlgoOpenOrdersParams,
+        ) -> anyhow::Result<RestApiResponse<models::CancelAllCmAlgoOpenOrdersResponse>> {
+            if self.force_error {
+                return Err(ConnectorError::ConnectorClientError {
+                    msg: "ResponseError".to_string(),
+                    code: None,
+                    body: None,
+                }
+                .into());
+            }
+
+            let resp_json: Value = serde_json::from_str(
+                r#"{"code":200,"msg":"The operation of cancel all open order is done."}"#,
+            )
+            .unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response: models::CancelAllCmAlgoOpenOrdersResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelAllCmAlgoOpenOrdersResponse");
+
+            let dummy = DummyRestApiResponse {
+                inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
+                status: 200,
+                headers: HashMap::new(),
+                rate_limits: None,
+            };
+
+            Ok(dummy.into())
+        }
+
         async fn cancel_all_cm_open_conditional_orders(
             &self,
             _params: CancelAllCmOpenConditionalOrdersParams,
@@ -8205,6 +9394,35 @@ mod tests {
             let dummy_response: models::CancelAllUmOpenOrdersResponse =
                 serde_json::from_value(resp_json.clone())
                     .expect("should parse into models::CancelAllUmOpenOrdersResponse");
+
+            let dummy = DummyRestApiResponse {
+                inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
+                status: 200,
+                headers: HashMap::new(),
+                rate_limits: None,
+            };
+
+            Ok(dummy.into())
+        }
+
+        async fn cancel_cm_algo_order(
+            &self,
+            _params: CancelCmAlgoOrderParams,
+        ) -> anyhow::Result<RestApiResponse<models::CancelCmAlgoOrderResponse>> {
+            if self.force_error {
+                return Err(ConnectorError::ConnectorClientError {
+                    msg: "ResponseError".to_string(),
+                    code: None,
+                    body: None,
+                }
+                .into());
+            }
+
+            let resp_json: Value = serde_json::from_str(r#"{"complete":true}"#)
+                .unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response: models::CancelCmAlgoOrderResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelCmAlgoOrderResponse");
 
             let dummy = DummyRestApiResponse {
                 inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
@@ -8729,6 +9947,34 @@ mod tests {
             Ok(dummy.into())
         }
 
+        async fn new_cm_algo_order(
+            &self,
+            _params: NewCmAlgoOrderParams,
+        ) -> anyhow::Result<RestApiResponse<models::NewCmAlgoOrderResponse>> {
+            if self.force_error {
+                return Err(ConnectorError::ConnectorClientError {
+                    msg: "ResponseError".to_string(),
+                    code: None,
+                    body: None,
+                }
+                .into());
+            }
+
+            let resp_json: Value = serde_json::from_str(r#"{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"activatePrice":"","callbackRate":"","createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response: models::NewCmAlgoOrderResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::NewCmAlgoOrderResponse");
+
+            let dummy = DummyRestApiResponse {
+                inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
+                status: 200,
+                headers: HashMap::new(),
+                rate_limits: None,
+            };
+
+            Ok(dummy.into())
+        }
+
         async fn new_cm_conditional_order(
             &self,
             _params: NewCmConditionalOrderParams,
@@ -8927,6 +10173,37 @@ mod tests {
             Ok(dummy.into())
         }
 
+        async fn query_all_current_cm_open_algo_orders(
+            &self,
+            _params: QueryAllCurrentCmOpenAlgoOrdersParams,
+        ) -> anyhow::Result<
+            RestApiResponse<Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>>,
+        > {
+            if self.force_error {
+                return Err(ConnectorError::ConnectorClientError {
+                    msg: "ResponseError".to_string(),
+                    code: None,
+                    body: None,
+                }
+                .into());
+            }
+
+            let resp_json: Value = serde_json::from_str(r#"[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response: Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner> =
+                serde_json::from_value(resp_json.clone()).expect(
+                    "should parse into Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>",
+                );
+
+            let dummy = DummyRestApiResponse {
+                inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
+                status: 200,
+                headers: HashMap::new(),
+                rate_limits: None,
+            };
+
+            Ok(dummy.into())
+        }
+
         async fn query_all_current_cm_open_conditional_orders(
             &self,
             _params: QueryAllCurrentCmOpenConditionalOrdersParams,
@@ -9104,6 +10381,35 @@ mod tests {
             Ok(dummy.into())
         }
 
+        async fn query_cm_algo_order_history(
+            &self,
+            _params: QueryCmAlgoOrderHistoryParams,
+        ) -> anyhow::Result<RestApiResponse<Vec<models::QueryCmAlgoOrderHistoryResponseInner>>>
+        {
+            if self.force_error {
+                return Err(ConnectorError::ConnectorClientError {
+                    msg: "ResponseError".to_string(),
+                    code: None,
+                    body: None,
+                }
+                .into());
+            }
+
+            let resp_json: Value = serde_json::from_str(r#"[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response: Vec<models::QueryCmAlgoOrderHistoryResponseInner> =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into Vec<models::QueryCmAlgoOrderHistoryResponseInner>");
+
+            let dummy = DummyRestApiResponse {
+                inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
+                status: 200,
+                headers: HashMap::new(),
+                rate_limits: None,
+            };
+
+            Ok(dummy.into())
+        }
+
         async fn query_cm_conditional_order_history(
             &self,
             _params: QueryCmConditionalOrderHistoryParams,
@@ -9180,6 +10486,34 @@ mod tests {
             let dummy_response: models::QueryCmOrderResponse =
                 serde_json::from_value(resp_json.clone())
                     .expect("should parse into models::QueryCmOrderResponse");
+
+            let dummy = DummyRestApiResponse {
+                inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
+                status: 200,
+                headers: HashMap::new(),
+                rate_limits: None,
+            };
+
+            Ok(dummy.into())
+        }
+
+        async fn query_current_cm_open_algo_order(
+            &self,
+            _params: QueryCurrentCmOpenAlgoOrderParams,
+        ) -> anyhow::Result<RestApiResponse<models::QueryCurrentCmOpenAlgoOrderResponse>> {
+            if self.force_error {
+                return Err(ConnectorError::ConnectorClientError {
+                    msg: "ResponseError".to_string(),
+                    code: None,
+                    body: None,
+                }
+                .into());
+            }
+
+            let resp_json: Value = serde_json::from_str(r#"{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response: models::QueryCurrentCmOpenAlgoOrderResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::QueryCurrentCmOpenAlgoOrderResponse");
 
             let dummy = DummyRestApiResponse {
                 inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
@@ -9717,6 +11051,79 @@ mod tests {
     }
 
     #[test]
+    fn cancel_all_cm_algo_open_orders_required_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = CancelAllCmAlgoOpenOrdersParams::builder("BTCUSD_PERP".to_string())
+                .build()
+                .unwrap();
+
+            let resp_json: Value = serde_json::from_str(
+                r#"{"code":200,"msg":"The operation of cancel all open order is done."}"#,
+            )
+            .unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response: models::CancelAllCmAlgoOpenOrdersResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelAllCmAlgoOpenOrdersResponse");
+
+            let resp = client
+                .cancel_all_cm_algo_open_orders(params)
+                .await
+                .expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn cancel_all_cm_algo_open_orders_optional_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = CancelAllCmAlgoOpenOrdersParams::builder("BTCUSD_PERP".to_string())
+                .recv_window(5000)
+                .build()
+                .unwrap();
+
+            let resp_json: Value = serde_json::from_str(
+                r#"{"code":200,"msg":"The operation of cancel all open order is done."}"#,
+            )
+            .unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response: models::CancelAllCmAlgoOpenOrdersResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelAllCmAlgoOpenOrdersResponse");
+
+            let resp = client
+                .cancel_all_cm_algo_open_orders(params)
+                .await
+                .expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn cancel_all_cm_algo_open_orders_response_error() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: true };
+
+            let params = CancelAllCmAlgoOpenOrdersParams::builder("BTCUSD_PERP".to_string())
+                .build()
+                .unwrap();
+
+            match client.cancel_all_cm_algo_open_orders(params).await {
+                Ok(_) => panic!("Expected an error"),
+                Err(err) => {
+                    assert_eq!(err.to_string(), "Connector client error: ResponseError");
+                }
+            }
+        });
+    }
+
+    #[test]
     fn cancel_all_cm_open_conditional_orders_required_params_success() {
         TOKIO_SHARED_RT.block_on(async {
             let client = MockTradeApiClient { force_error: false };
@@ -9979,6 +11386,73 @@ mod tests {
                 .unwrap();
 
             match client.cancel_all_um_open_orders(params).await {
+                Ok(_) => panic!("Expected an error"),
+                Err(err) => {
+                    assert_eq!(err.to_string(), "Connector client error: ResponseError");
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn cancel_cm_algo_order_required_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = CancelCmAlgoOrderParams::builder().build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"{"complete":true}"#)
+                .unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response: models::CancelCmAlgoOrderResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelCmAlgoOrderResponse");
+
+            let resp = client
+                .cancel_cm_algo_order(params)
+                .await
+                .expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn cancel_cm_algo_order_optional_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = CancelCmAlgoOrderParams::builder()
+                .algo_id(2146760)
+                .client_algo_id("6B2I9XVcJpCjqPAJ4YoFX7".to_string())
+                .recv_window(5000)
+                .build()
+                .unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"{"complete":true}"#)
+                .unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response: models::CancelCmAlgoOrderResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelCmAlgoOrderResponse");
+
+            let resp = client
+                .cancel_cm_algo_order(params)
+                .await
+                .expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn cancel_cm_algo_order_response_error() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: true };
+
+            let params = CancelCmAlgoOrderParams::builder().build().unwrap();
+
+            match client.cancel_cm_algo_order(params).await {
                 Ok(_) => panic!("Expected an error"),
                 Err(err) => {
                     assert_eq!(err.to_string(), "Connector client error: ResponseError");
@@ -11017,6 +12491,63 @@ mod tests {
     }
 
     #[test]
+    fn new_cm_algo_order_required_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = NewCmAlgoOrderParams::builder(NewCmAlgoOrderAlgoTypeEnum::Conditional,"BTCUSD_PERP".to_string(),NewCmAlgoOrderSideEnum::Buy,NewCmAlgoOrderTypeEnum::Stop,).build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"activatePrice":"","callbackRate":"","createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : models::NewCmAlgoOrderResponse = serde_json::from_value(resp_json.clone()).expect("should parse into models::NewCmAlgoOrderResponse");
+
+            let resp = client.new_cm_algo_order(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn new_cm_algo_order_optional_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = NewCmAlgoOrderParams::builder(NewCmAlgoOrderAlgoTypeEnum::Conditional,"BTCUSD_PERP".to_string(),NewCmAlgoOrderSideEnum::Buy,NewCmAlgoOrderTypeEnum::Stop,).position_side(NewCmAlgoOrderPositionSideEnum::Both).time_in_force(NewCmAlgoOrderTimeInForceEnum::Ioc).quantity(dec!(1)).price(dec!(750.000)).trigger_price(dec!(750.000)).working_type(NewCmAlgoOrderWorkingTypeEnum::MarkPrice).price_match(NewCmAlgoOrderPriceMatchEnum::Opponent).close_position(NewCmAlgoOrderClosePositionEnum::True).price_protect(NewCmAlgoOrderPriceProtectEnum::True).reduce_only(NewCmAlgoOrderReduceOnlyEnum::True).activate_price(dec!(700)).callback_rate(dec!(1)).client_algo_id("6B2I9XVcJpCjqPAJ4YoFX7".to_string()).new_order_resp_type(NewCmAlgoOrderNewOrderRespTypeEnum::Ack).self_trade_prevention_mode(NewCmAlgoOrderSelfTradePreventionModeEnum::None).recv_window(5000).build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"activatePrice":"","callbackRate":"","createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : models::NewCmAlgoOrderResponse = serde_json::from_value(resp_json.clone()).expect("should parse into models::NewCmAlgoOrderResponse");
+
+            let resp = client.new_cm_algo_order(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn new_cm_algo_order_response_error() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: true };
+
+            let params = NewCmAlgoOrderParams::builder(
+                NewCmAlgoOrderAlgoTypeEnum::Conditional,
+                "BTCUSD_PERP".to_string(),
+                NewCmAlgoOrderSideEnum::Buy,
+                NewCmAlgoOrderTypeEnum::Stop,
+            )
+            .build()
+            .unwrap();
+
+            match client.new_cm_algo_order(params).await {
+                Ok(_) => panic!("Expected an error"),
+                Err(err) => {
+                    assert_eq!(err.to_string(), "Connector client error: ResponseError");
+                }
+            }
+        });
+    }
+
+    #[test]
     fn new_cm_conditional_order_required_params_success() {
         TOKIO_SHARED_RT.block_on(async {
             let client = MockTradeApiClient { force_error: false };
@@ -11400,6 +12931,58 @@ mod tests {
     }
 
     #[test]
+    fn query_all_current_cm_open_algo_orders_required_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = QueryAllCurrentCmOpenAlgoOrdersParams::builder().build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>");
+
+            let resp = client.query_all_current_cm_open_algo_orders(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn query_all_current_cm_open_algo_orders_optional_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = QueryAllCurrentCmOpenAlgoOrdersParams::builder().algo_type("CONDITIONAL".to_string()).symbol("BTCUSD_PERP".to_string()).algo_id(2146760).recv_window(5000).build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"NEW","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750485492076,"triggerTime":0,"goodTillDate":0}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>");
+
+            let resp = client.query_all_current_cm_open_algo_orders(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn query_all_current_cm_open_algo_orders_response_error() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: true };
+
+            let params = QueryAllCurrentCmOpenAlgoOrdersParams::builder()
+                .build()
+                .unwrap();
+
+            match client.query_all_current_cm_open_algo_orders(params).await {
+                Ok(_) => panic!("Expected an error"),
+                Err(err) => {
+                    assert_eq!(err.to_string(), "Connector client error: ResponseError");
+                }
+            }
+        });
+    }
+
+    #[test]
     fn query_all_current_cm_open_conditional_orders_required_params_success() {
         TOKIO_SHARED_RT.block_on(async {
             let client = MockTradeApiClient { force_error: false };
@@ -11715,6 +13298,58 @@ mod tests {
     }
 
     #[test]
+    fn query_cm_algo_order_history_required_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = QueryCmAlgoOrderHistoryParams::builder("BTCUSD_PERP".to_string(),).build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : Vec<models::QueryCmAlgoOrderHistoryResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryCmAlgoOrderHistoryResponseInner>");
+
+            let resp = client.query_cm_algo_order_history(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn query_cm_algo_order_history_optional_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = QueryCmAlgoOrderHistoryParams::builder("BTCUSD_PERP".to_string(),).algo_id(2146760).start_time(1770130294138).end_time(1770736694138).limit(500).recv_window(5000).build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"[{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : Vec<models::QueryCmAlgoOrderHistoryResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryCmAlgoOrderHistoryResponseInner>");
+
+            let resp = client.query_cm_algo_order_history(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn query_cm_algo_order_history_response_error() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: true };
+
+            let params = QueryCmAlgoOrderHistoryParams::builder("BTCUSD_PERP".to_string())
+                .build()
+                .unwrap();
+
+            match client.query_cm_algo_order_history(params).await {
+                Ok(_) => panic!("Expected an error"),
+                Err(err) => {
+                    assert_eq!(err.to_string(), "Connector client error: ResponseError");
+                }
+            }
+        });
+    }
+
+    #[test]
     fn query_cm_conditional_order_history_required_params_success() {
         TOKIO_SHARED_RT.block_on(async {
             let client = MockTradeApiClient { force_error: false };
@@ -11862,6 +13497,58 @@ mod tests {
                 .unwrap();
 
             match client.query_cm_order(params).await {
+                Ok(_) => panic!("Expected an error"),
+                Err(err) => {
+                    assert_eq!(err.to_string(), "Connector client error: ResponseError");
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn query_current_cm_open_algo_order_required_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = QueryCurrentCmOpenAlgoOrderParams::builder().build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : models::QueryCurrentCmOpenAlgoOrderResponse = serde_json::from_value(resp_json.clone()).expect("should parse into models::QueryCurrentCmOpenAlgoOrderResponse");
+
+            let resp = client.query_current_cm_open_algo_order(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn query_current_cm_open_algo_order_optional_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: false };
+
+            let params = QueryCurrentCmOpenAlgoOrderParams::builder().algo_id(2146760).client_algo_id("6B2I9XVcJpCjqPAJ4YoFX7".to_string()).recv_window(5000).build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"{"algoId":2146760,"clientAlgoId":"6B2I9XVcJpCjqPAJ4YoFX7","algoType":"CONDITIONAL","orderType":"TAKE_PROFIT","symbol":"BTCUSD_PERP","side":"SELL","positionSide":"BOTH","timeInForce":"GTC","quantity":"1","algoStatus":"CANCELED","actualOrderId":"","actualPrice":"0.00000","triggerPrice":"750.000","price":"750.000","selfTradePreventionMode":"EXPIRE_MAKER","workingType":"CONTRACT_PRICE","priceMatch":"NONE","closePosition":false,"priceProtect":false,"reduceOnly":false,"createTime":1750485492076,"updateTime":1750514545091,"triggerTime":0,"goodTillDate":0}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : models::QueryCurrentCmOpenAlgoOrderResponse = serde_json::from_value(resp_json.clone()).expect("should parse into models::QueryCurrentCmOpenAlgoOrderResponse");
+
+            let resp = client.query_current_cm_open_algo_order(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn query_current_cm_open_algo_order_response_error() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockTradeApiClient { force_error: true };
+
+            let params = QueryCurrentCmOpenAlgoOrderParams::builder()
+                .build()
+                .unwrap();
+
+            match client.query_current_cm_open_algo_order(params).await {
                 Ok(_) => panic!("Expected an error"),
                 Err(err) => {
                     assert_eq!(err.to_string(), "Connector client error: ResponseError");

@@ -1,5 +1,31 @@
 # Changelog
 
+## 80.1.0 - 2026-11-30
+
+**Derivatives Trading Portfolio Margin**
+
+### Added (6)
+
+#### REST API
+
+- `cancel_all_cm_algo_open_orders()` (`DELETE /papi/v1/cm/algo/allOpenOrders`)
+- `cancel_cm_algo_order()` (`DELETE /papi/v1/cm/algo/order`)
+- `new_cm_algo_order()` (`POST /papi/v1/cm/algo/order`)
+- `query_all_current_cm_open_algo_orders()` (`GET /papi/v1/cm/algo/openAlgoOrders`)
+- `query_cm_algo_order_history()` (`GET /papi/v1/cm/algo/allAlgoOrders`)
+- `query_current_cm_open_algo_order()` (`GET /papi/v1/cm/algo/algoOrder`)
+
+### Changed (6)
+
+#### REST API
+
+- Added response schema `queryCurrentCmOpenAlgoOrderResponse`
+- Added response schema `queryAllCurrentCmOpenAlgoOrdersResponse`
+- Added response schema `cancelCmAlgoOrderResponse`
+- Added response schema `queryCmAlgoOrderHistoryResponse`
+- Added response schema `cancelAllCmAlgoOpenOrdersResponse`
+- Added response schema `newCmAlgoOrderResponse`
+
 ## 80.0.0 - 2026-11-27
 
 **Derivatives Trading COIN Futures**

@@ -2577,6 +2577,54 @@ impl RestApi {
         self.market_data_api_client.test_connectivity().await
     }
 
+    /// Cancel All CM Algo Open Orders (TRADE)
+    ///
+    /// Cancel All CM Algo Open Orders
+    ///
+    /// Weight(IP): 1
+    ///
+    /// Security Type: TRADE
+    ///
+    /// # Arguments
+    ///
+    /// - `params`: [`CancelAllCmAlgoOpenOrdersParams`]
+    ///   The parameters for this operation.
+    ///
+    /// # Returns
+    ///
+    /// [`RestApiResponse<models::CancelAllCmAlgoOpenOrdersResponse>`] on success.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an [`anyhow::Error`] if:
+    /// - the HTTP request fails
+    /// - any parameter is invalid
+    /// - the response cannot be parsed
+    /// - or one of the following occurs:
+    ///   - `RequiredError`
+    ///   - `ConnectorClientError`
+    ///   - `UnauthorizedError`
+    ///   - `ForbiddenError`
+    ///   - `TooManyRequestsError`
+    ///   - `RateLimitBanError`
+    ///   - `ServerError`
+    ///   - `NotFoundError`
+    ///   - `NetworkError`
+    ///   - `ConflictError`
+    ///   - `BadRequestError`
+    ///
+    ///
+    /// For full API details, see the [Binance API Documentation](https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/trade#cancel-all-cm-algo-open-orders).
+    ///
+    pub async fn cancel_all_cm_algo_open_orders(
+        &self,
+        params: CancelAllCmAlgoOpenOrdersParams,
+    ) -> anyhow::Result<RestApiResponse<models::CancelAllCmAlgoOpenOrdersResponse>> {
+        self.trade_api_client
+            .cancel_all_cm_algo_open_orders(params)
+            .await
+    }
+
     /// Cancel All CM Open Conditional Orders (TRADE)
     ///
     /// Cancel All CM Open Conditional Orders
@@ -2767,6 +2815,55 @@ impl RestApi {
         self.trade_api_client
             .cancel_all_um_open_orders(params)
             .await
+    }
+
+    /// Cancel CM Algo Order (TRADE)
+    ///
+    /// Cancel an active CM algo order
+    ///
+    /// Weight(IP): 1
+    ///
+    /// Security Type: TRADE
+    ///
+    /// Notes:
+    /// - Either `algoId` or `clientAlgoId` must be sent.
+    ///
+    /// # Arguments
+    ///
+    /// - `params`: [`CancelCmAlgoOrderParams`]
+    ///   The parameters for this operation.
+    ///
+    /// # Returns
+    ///
+    /// [`RestApiResponse<models::CancelCmAlgoOrderResponse>`] on success.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an [`anyhow::Error`] if:
+    /// - the HTTP request fails
+    /// - any parameter is invalid
+    /// - the response cannot be parsed
+    /// - or one of the following occurs:
+    ///   - `RequiredError`
+    ///   - `ConnectorClientError`
+    ///   - `UnauthorizedError`
+    ///   - `ForbiddenError`
+    ///   - `TooManyRequestsError`
+    ///   - `RateLimitBanError`
+    ///   - `ServerError`
+    ///   - `NotFoundError`
+    ///   - `NetworkError`
+    ///   - `ConflictError`
+    ///   - `BadRequestError`
+    ///
+    ///
+    /// For full API details, see the [Binance API Documentation](https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/trade#cancel-cm-algo-order).
+    ///
+    pub async fn cancel_cm_algo_order(
+        &self,
+        params: CancelCmAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::CancelCmAlgoOrderResponse>> {
+        self.trade_api_client.cancel_cm_algo_order(params).await
     }
 
     /// Cancel CM Conditional Order (TRADE)
@@ -3690,6 +3787,62 @@ impl RestApi {
         self.trade_api_client.modify_um_order(params).await
     }
 
+    /// New CM Algo Order (TRADE)
+    ///
+    /// Place new CM conditional order
+    ///
+    /// Weight(IP): 1
+    ///
+    /// Security Type: TRADE
+    ///
+    /// Notes:
+    /// - Algo order with type `STOP`, parameter `timeInForce` can be sent (default `GTC`).
+    /// - Algo order with type `TAKE_PROFIT`, parameter `timeInForce` can be sent (default `GTC`).
+    /// - Condition orders will be triggered when price reaches the `triggerPrice`.
+    /// - `STOP`, `STOP_MARKET`: BUY: latest price >= `triggerPrice`; SELL: latest price <= `triggerPrice`.
+    /// - `TAKE_PROFIT`, `TAKE_PROFIT_MARKET`: BUY: latest price <= `triggerPrice`; SELL: latest price >= `triggerPrice`.
+    /// - `TRAILING_STOP_MARKET`: BUY: lowest price after order placed <= `activatePrice`, and latest price >= lowest price * (1 + `callbackRate`); SELL: highest price after order placed >= `activatePrice`, and latest price <= highest price * (1 - `callbackRate`).
+    /// - `STOP_MARKET`, `TAKE_PROFIT_MARKET` with `closePosition`=`true`: follow the same rules for conditional orders; if triggered, close all current long position (if `SELL`) or current short position (if `BUY`); cannot be used with `quantity` parameter; cannot be used with `reduceOnly` parameter; in Hedge Mode, cannot be used with `BUY` orders in `LONG` position side, and cannot be used with `SELL` orders in `SHORT` position side.
+    /// - `selfTradePreventionMode` is only effective when `timeInForce` set to `IOC` or `GTC`.
+    ///
+    /// # Arguments
+    ///
+    /// - `params`: [`NewCmAlgoOrderParams`]
+    ///   The parameters for this operation.
+    ///
+    /// # Returns
+    ///
+    /// [`RestApiResponse<models::NewCmAlgoOrderResponse>`] on success.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an [`anyhow::Error`] if:
+    /// - the HTTP request fails
+    /// - any parameter is invalid
+    /// - the response cannot be parsed
+    /// - or one of the following occurs:
+    ///   - `RequiredError`
+    ///   - `ConnectorClientError`
+    ///   - `UnauthorizedError`
+    ///   - `ForbiddenError`
+    ///   - `TooManyRequestsError`
+    ///   - `RateLimitBanError`
+    ///   - `ServerError`
+    ///   - `NotFoundError`
+    ///   - `NetworkError`
+    ///   - `ConflictError`
+    ///   - `BadRequestError`
+    ///
+    ///
+    /// For full API details, see the [Binance API Documentation](https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/trade#new-cm-algo-order).
+    ///
+    pub async fn new_cm_algo_order(
+        &self,
+        params: NewCmAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::NewCmAlgoOrderResponse>> {
+        self.trade_api_client.new_cm_algo_order(params).await
+    }
+
     /// New CM Conditional Order (TRADE)
     ///
     /// New CM Conditional Order
@@ -4072,6 +4225,58 @@ impl RestApi {
         self.trade_api_client.query_all_cm_orders(params).await
     }
 
+    /// Query All Current CM Open Algo Orders (`USER_DATA`)
+    ///
+    /// Get all CM open algo orders on a symbol. If the symbol is not sent, orders for all symbols will be returned.
+    ///
+    /// Weight(IP): 1
+    ///
+    /// Security Type: `USER_DATA`
+    ///
+    /// Notes:
+    /// - Weight: 1 for a single symbol; 40 when the symbol parameter is omitted.
+    ///
+    /// # Arguments
+    ///
+    /// - `params`: [`QueryAllCurrentCmOpenAlgoOrdersParams`]
+    ///   The parameters for this operation.
+    ///
+    /// # Returns
+    ///
+    /// [`RestApiResponse<Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>>`] on success.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an [`anyhow::Error`] if:
+    /// - the HTTP request fails
+    /// - any parameter is invalid
+    /// - the response cannot be parsed
+    /// - or one of the following occurs:
+    ///   - `RequiredError`
+    ///   - `ConnectorClientError`
+    ///   - `UnauthorizedError`
+    ///   - `ForbiddenError`
+    ///   - `TooManyRequestsError`
+    ///   - `RateLimitBanError`
+    ///   - `ServerError`
+    ///   - `NotFoundError`
+    ///   - `NetworkError`
+    ///   - `ConflictError`
+    ///   - `BadRequestError`
+    ///
+    ///
+    /// For full API details, see the [Binance API Documentation](https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/trade#query-all-current-cm-open-algo-orders).
+    ///
+    pub async fn query_all_current_cm_open_algo_orders(
+        &self,
+        params: QueryAllCurrentCmOpenAlgoOrdersParams,
+    ) -> anyhow::Result<RestApiResponse<Vec<models::QueryAllCurrentCmOpenAlgoOrdersResponseInner>>>
+    {
+        self.trade_api_client
+            .query_all_current_cm_open_algo_orders(params)
+            .await
+    }
+
     /// Query All Current CM Open Conditional Orders (`USER_DATA`)
     ///
     /// Get all open conditional orders on a symbol. **Careful** when accessing this with no symbol.
@@ -4386,6 +4591,58 @@ impl RestApi {
         self.trade_api_client.query_all_um_orders(params).await
     }
 
+    /// Query CM Algo Order History (`USER_DATA`)
+    ///
+    /// Get all algo orders: ACTIVE, CANCELED, TRIGGERED or FINISHED.
+    ///
+    /// Weight(IP): 5
+    ///
+    /// Security Type: `USER_DATA`
+    ///
+    /// Notes:
+    /// - If `algoId` is set, it will get orders >= that `algoId`. Otherwise most recent orders are returned.
+    /// - The query time period must be less than 7 days (default as the recent 7 days).
+    ///
+    /// # Arguments
+    ///
+    /// - `params`: [`QueryCmAlgoOrderHistoryParams`]
+    ///   The parameters for this operation.
+    ///
+    /// # Returns
+    ///
+    /// [`RestApiResponse<Vec<models::QueryCmAlgoOrderHistoryResponseInner>>`] on success.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an [`anyhow::Error`] if:
+    /// - the HTTP request fails
+    /// - any parameter is invalid
+    /// - the response cannot be parsed
+    /// - or one of the following occurs:
+    ///   - `RequiredError`
+    ///   - `ConnectorClientError`
+    ///   - `UnauthorizedError`
+    ///   - `ForbiddenError`
+    ///   - `TooManyRequestsError`
+    ///   - `RateLimitBanError`
+    ///   - `ServerError`
+    ///   - `NotFoundError`
+    ///   - `NetworkError`
+    ///   - `ConflictError`
+    ///   - `BadRequestError`
+    ///
+    ///
+    /// For full API details, see the [Binance API Documentation](https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/trade#query-cm-algo-order-history).
+    ///
+    pub async fn query_cm_algo_order_history(
+        &self,
+        params: QueryCmAlgoOrderHistoryParams,
+    ) -> anyhow::Result<RestApiResponse<Vec<models::QueryCmAlgoOrderHistoryResponseInner>>> {
+        self.trade_api_client
+            .query_cm_algo_order_history(params)
+            .await
+    }
+
     /// Query CM Conditional Order History (`USER_DATA`)
     ///
     /// Query CM Conditional Order History
@@ -4544,6 +4801,57 @@ impl RestApi {
         params: QueryCmOrderParams,
     ) -> anyhow::Result<RestApiResponse<models::QueryCmOrderResponse>> {
         self.trade_api_client.query_cm_order(params).await
+    }
+
+    /// Query Current CM Open Algo Order (`USER_DATA`)
+    ///
+    /// Check a CM algo order's status. Orders will not be found if: status is CANCELED/EXPIRED with no fills and created 3+ days ago; or created 90+ days ago.
+    ///
+    /// Weight(IP): 1
+    ///
+    /// Security Type: `USER_DATA`
+    ///
+    /// Notes:
+    /// - Either `algoId` or `clientAlgoId` must be sent. `algoId` is self-increment for each specific `symbol`.
+    ///
+    /// # Arguments
+    ///
+    /// - `params`: [`QueryCurrentCmOpenAlgoOrderParams`]
+    ///   The parameters for this operation.
+    ///
+    /// # Returns
+    ///
+    /// [`RestApiResponse<models::QueryCurrentCmOpenAlgoOrderResponse>`] on success.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an [`anyhow::Error`] if:
+    /// - the HTTP request fails
+    /// - any parameter is invalid
+    /// - the response cannot be parsed
+    /// - or one of the following occurs:
+    ///   - `RequiredError`
+    ///   - `ConnectorClientError`
+    ///   - `UnauthorizedError`
+    ///   - `ForbiddenError`
+    ///   - `TooManyRequestsError`
+    ///   - `RateLimitBanError`
+    ///   - `ServerError`
+    ///   - `NotFoundError`
+    ///   - `NetworkError`
+    ///   - `ConflictError`
+    ///   - `BadRequestError`
+    ///
+    ///
+    /// For full API details, see the [Binance API Documentation](https://developers.binance.com/en/docs/catalog/advanced-trading-derivatives-trading-portfolio-margin/api/rest-api/trade#query-current-cm-open-algo-order).
+    ///
+    pub async fn query_current_cm_open_algo_order(
+        &self,
+        params: QueryCurrentCmOpenAlgoOrderParams,
+    ) -> anyhow::Result<RestApiResponse<models::QueryCurrentCmOpenAlgoOrderResponse>> {
+        self.trade_api_client
+            .query_current_cm_open_algo_order(params)
+            .await
     }
 
     /// Query Current CM Open Conditional Order (`USER_DATA`)

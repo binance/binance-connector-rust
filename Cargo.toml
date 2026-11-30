@@ -1,6 +1,6 @@
 [package]
 name = "binance-sdk"
-version = "80.0.0"
+version = "80.1.0"
 authors = [ "Binance" ]
 edition = "2024"
 resolver = "3"
@@ -1628,6 +1628,11 @@ path = "examples/derivatives_trading_portfolio_margin/rest_api/market_data_api/t
 required-features = [ "derivatives_trading_portfolio_margin" ]
 
 [[example]]
+name = "derivatives_trading_portfolio_margin_rest_api_trade_api_cancel_all_cm_algo_open_orders"
+path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/cancel_all_cm_algo_open_orders.rs"
+required-features = [ "derivatives_trading_portfolio_margin" ]
+
+[[example]]
 name = "derivatives_trading_portfolio_margin_rest_api_trade_api_cancel_all_cm_open_conditional_orders"
 path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/cancel_all_cm_open_conditional_orders.rs"
 required-features = [ "derivatives_trading_portfolio_margin" ]
@@ -1645,6 +1650,11 @@ required-features = [ "derivatives_trading_portfolio_margin" ]
 [[example]]
 name = "derivatives_trading_portfolio_margin_rest_api_trade_api_cancel_all_um_open_orders"
 path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/cancel_all_um_open_orders.rs"
+required-features = [ "derivatives_trading_portfolio_margin" ]
+
+[[example]]
+name = "derivatives_trading_portfolio_margin_rest_api_trade_api_cancel_cm_algo_order"
+path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/cancel_cm_algo_order.rs"
 required-features = [ "derivatives_trading_portfolio_margin" ]
 
 [[example]]
@@ -1738,6 +1748,11 @@ path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/modify_
 required-features = [ "derivatives_trading_portfolio_margin" ]
 
 [[example]]
+name = "derivatives_trading_portfolio_margin_rest_api_trade_api_new_cm_algo_order"
+path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/new_cm_algo_order.rs"
+required-features = [ "derivatives_trading_portfolio_margin" ]
+
+[[example]]
 name = "derivatives_trading_portfolio_margin_rest_api_trade_api_new_cm_conditional_order"
 path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/new_cm_conditional_order.rs"
 required-features = [ "derivatives_trading_portfolio_margin" ]
@@ -1773,6 +1788,11 @@ path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/query_a
 required-features = [ "derivatives_trading_portfolio_margin" ]
 
 [[example]]
+name = "derivatives_trading_portfolio_margin_rest_api_trade_api_query_all_current_cm_open_algo_orders"
+path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/query_all_current_cm_open_algo_orders.rs"
+required-features = [ "derivatives_trading_portfolio_margin" ]
+
+[[example]]
 name = "derivatives_trading_portfolio_margin_rest_api_trade_api_query_all_current_cm_open_conditional_orders"
 path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/query_all_current_cm_open_conditional_orders.rs"
 required-features = [ "derivatives_trading_portfolio_margin" ]
@@ -1803,6 +1823,11 @@ path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/query_a
 required-features = [ "derivatives_trading_portfolio_margin" ]
 
 [[example]]
+name = "derivatives_trading_portfolio_margin_rest_api_trade_api_query_cm_algo_order_history"
+path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/query_cm_algo_order_history.rs"
+required-features = [ "derivatives_trading_portfolio_margin" ]
+
+[[example]]
 name = "derivatives_trading_portfolio_margin_rest_api_trade_api_query_cm_conditional_order_history"
 path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/query_cm_conditional_order_history.rs"
 required-features = [ "derivatives_trading_portfolio_margin" ]
@@ -1815,6 +1840,11 @@ required-features = [ "derivatives_trading_portfolio_margin" ]
 [[example]]
 name = "derivatives_trading_portfolio_margin_rest_api_trade_api_query_cm_order"
 path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/query_cm_order.rs"
+required-features = [ "derivatives_trading_portfolio_margin" ]
+
+[[example]]
+name = "derivatives_trading_portfolio_margin_rest_api_trade_api_query_current_cm_open_algo_order"
+path = "examples/derivatives_trading_portfolio_margin/rest_api/trade_api/query_current_cm_open_algo_order.rs"
 required-features = [ "derivatives_trading_portfolio_margin" ]
 
 [[example]]
