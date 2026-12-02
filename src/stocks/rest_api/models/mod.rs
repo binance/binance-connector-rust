@@ -13,6 +13,8 @@
 
 pub mod bstocks_corporate_action_records_response;
 pub use self::bstocks_corporate_action_records_response::BstocksCorporateActionRecordsResponse;
+pub mod bstocks_corporate_action_records_response_items_inner;
+pub use self::bstocks_corporate_action_records_response_items_inner::BstocksCorporateActionRecordsResponseItemsInner;
 pub mod cancel_all_equity_orders_response;
 pub use self::cancel_all_equity_orders_response::CancelAllEquityOrdersResponse;
 pub mod cancel_equity_order_response;

@@ -3651,12 +3651,9 @@ impl RestApi {
     ///
     /// For full API details, see the [Binance API Documentation](https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/user-data-stream#keepalive-user-data-stream-v2).
     ///
-    pub async fn keepalive_user_data_stream_v2(
-        &self,
-        params: KeepaliveUserDataStreamV2Params,
-    ) -> anyhow::Result<RestApiResponse<Value>> {
+    pub async fn keepalive_user_data_stream_v2(&self) -> anyhow::Result<RestApiResponse<Value>> {
         self.user_data_stream_api_client
-            .keepalive_user_data_stream_v2(params)
+            .keepalive_user_data_stream_v2()
             .await
     }
 

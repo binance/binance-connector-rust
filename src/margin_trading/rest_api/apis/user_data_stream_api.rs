@@ -37,10 +37,7 @@ pub trait UserDataStreamApi: Send + Sync {
         &self,
         params: KeepaliveUserDataStreamParams,
     ) -> anyhow::Result<RestApiResponse<Value>>;
-    async fn keepalive_user_data_stream_v2(
-        &self,
-        params: KeepaliveUserDataStreamV2Params,
-    ) -> anyhow::Result<RestApiResponse<Value>>;
+    async fn keepalive_user_data_stream_v2(&self) -> anyhow::Result<RestApiResponse<Value>>;
     async fn start_user_data_stream(
         &self,
     ) -> anyhow::Result<RestApiResponse<models::StartUserDataStreamResponse>>;
@@ -86,34 +83,6 @@ impl KeepaliveUserDataStreamParams {
     #[must_use]
     pub fn builder(listen_key: String) -> KeepaliveUserDataStreamParamsBuilder {
         KeepaliveUserDataStreamParamsBuilder::default().listen_key(listen_key)
-    }
-}
-/// Request parameters for the [`keepalive_user_data_stream_v2`] operation.
-///
-/// This struct holds all of the inputs you can pass when calling
-/// [`keepalive_user_data_stream_v2`](#method.keepalive_user_data_stream_v2).
-#[derive(Clone, Debug, Builder, Deserialize)]
-#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
-pub struct KeepaliveUserDataStreamV2Params {
-    ///
-    /// The `listen_key` parameter.
-    ///
-    /// This field is **required.
-    #[builder(setter(into))]
-    #[serde(rename = "listenKey")]
-    pub listen_key: String,
-}
-
-impl KeepaliveUserDataStreamV2Params {
-    /// Create a builder for [`keepalive_user_data_stream_v2`].
-    ///
-    /// Required parameters:
-    ///
-    /// * `listen_key` — String
-    ///
-    #[must_use]
-    pub fn builder(listen_key: String) -> KeepaliveUserDataStreamV2ParamsBuilder {
-        KeepaliveUserDataStreamV2ParamsBuilder::default().listen_key(listen_key)
     }
 }
 
@@ -186,16 +155,9 @@ impl UserDataStreamApi for UserDataStreamApiClient {
         .await
     }
 
-    async fn keepalive_user_data_stream_v2(
-        &self,
-        params: KeepaliveUserDataStreamV2Params,
-    ) -> anyhow::Result<RestApiResponse<Value>> {
-        let KeepaliveUserDataStreamV2Params { listen_key } = params;
-
-        let mut query_params = BTreeMap::new();
+    async fn keepalive_user_data_stream_v2(&self) -> anyhow::Result<RestApiResponse<Value>> {
+        let query_params = BTreeMap::new();
         let body_params = BTreeMap::new();
-
-        query_params.insert("listenKey".to_string(), json!(listen_key));
 
         send_request::<Value>(
             &self.configuration,
@@ -359,10 +321,7 @@ mod tests {
             Ok(dummy.into())
         }
 
-        async fn keepalive_user_data_stream_v2(
-            &self,
-            _params: KeepaliveUserDataStreamV2Params,
-        ) -> anyhow::Result<RestApiResponse<Value>> {
+        async fn keepalive_user_data_stream_v2(&self) -> anyhow::Result<RestApiResponse<Value>> {
             if self.force_error {
                 return Err(ConnectorError::ConnectorClientError {
                     msg: "ResponseError".to_string(),
@@ -606,14 +565,10 @@ mod tests {
         TOKIO_SHARED_RT.block_on(async {
             let client = MockUserDataStreamApiClient { force_error: false };
 
-            let params = KeepaliveUserDataStreamV2Params::builder("listen_key_example".to_string())
-                .build()
-                .unwrap();
-
             let expected_response = Value::Null;
 
             let resp = client
-                .keepalive_user_data_stream_v2(params)
+                .keepalive_user_data_stream_v2()
                 .await
                 .expect("Expected a response");
             let data_future = resp.data();
@@ -627,14 +582,10 @@ mod tests {
         TOKIO_SHARED_RT.block_on(async {
             let client = MockUserDataStreamApiClient { force_error: false };
 
-            let params = KeepaliveUserDataStreamV2Params::builder("listen_key_example".to_string())
-                .build()
-                .unwrap();
-
             let expected_response = Value::Null;
 
             let resp = client
-                .keepalive_user_data_stream_v2(params)
+                .keepalive_user_data_stream_v2()
                 .await
                 .expect("Expected a response");
             let data_future = resp.data();
@@ -648,11 +599,7 @@ mod tests {
         TOKIO_SHARED_RT.block_on(async {
             let client = MockUserDataStreamApiClient { force_error: true };
 
-            let params = KeepaliveUserDataStreamV2Params::builder("listen_key_example".to_string())
-                .build()
-                .unwrap();
-
-            match client.keepalive_user_data_stream_v2(params).await {
+            match client.keepalive_user_data_stream_v2().await {
                 Ok(_) => panic!("Expected an error"),
                 Err(err) => {
                     assert_eq!(err.to_string(), "Connector client error: ResponseError");

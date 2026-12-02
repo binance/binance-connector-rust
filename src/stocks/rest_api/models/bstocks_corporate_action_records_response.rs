@@ -19,7 +19,7 @@ use serde::{Deserialize, Serialize};
 pub struct BstocksCorporateActionRecordsResponse {
     /// Corporate action asset change records on this page.
     #[serde(rename = "items", skip_serializing_if = "Option::is_none")]
-    pub items: Option<Vec<models::CorporateActionRecordsResponseItemsInner>>,
+    pub items: Option<Vec<models::BstocksCorporateActionRecordsResponseItemsInner>>,
     /// Pass this value as `lastTime` on the next request. Not returned on the last page.
     #[serde(rename = "nextTime", skip_serializing_if = "Option::is_none")]
     pub next_time: Option<i64>,

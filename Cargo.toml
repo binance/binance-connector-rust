@@ -1,6 +1,6 @@
 [package]
 name = "binance-sdk"
-version = "80.1.0"
+version = "81.0.0"
 authors = [ "Binance" ]
 edition = "2024"
 resolver = "3"

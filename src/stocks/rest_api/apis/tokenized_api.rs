@@ -794,7 +794,7 @@ mod tests {
                 .into());
             }
 
-            let resp_json: Value = serde_json::from_str(r#"{"items":[{"id":123456,"userId":100001,"assetCode":"EQ_AAPL","eventType":"FORWARD_SPLIT","amount":"10.50000000","dbModifyTime":1795593600000}],"nextTime":1795593600000,"nextId":123456}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let resp_json: Value = serde_json::from_str(r#"{"items":[{"id":123456,"userId":100001,"assetCode":"AAPLB","eventType":"FORWARD_SPLIT","amount":"10.50000000","dbModifyTime":1795593600000}],"nextTime":1795593600000,"nextId":123456}"#).unwrap_or_else(|_| serde_json::json!({}));
             let dummy_response: models::BstocksCorporateActionRecordsResponse =
                 serde_json::from_value(resp_json.clone())
                     .expect("should parse into models::BstocksCorporateActionRecordsResponse");
@@ -957,7 +957,7 @@ mod tests {
 
             let params = BstocksCorporateActionRecordsParams::builder(20,).build().unwrap();
 
-            let resp_json: Value = serde_json::from_str(r#"{"items":[{"id":123456,"userId":100001,"assetCode":"EQ_AAPL","eventType":"FORWARD_SPLIT","amount":"10.50000000","dbModifyTime":1795593600000}],"nextTime":1795593600000,"nextId":123456}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let resp_json: Value = serde_json::from_str(r#"{"items":[{"id":123456,"userId":100001,"assetCode":"AAPLB","eventType":"FORWARD_SPLIT","amount":"10.50000000","dbModifyTime":1795593600000}],"nextTime":1795593600000,"nextId":123456}"#).unwrap_or_else(|_| serde_json::json!({}));
             let expected_response : models::BstocksCorporateActionRecordsResponse = serde_json::from_value(resp_json.clone()).expect("should parse into models::BstocksCorporateActionRecordsResponse");
 
             let resp = client.bstocks_corporate_action_records(params).await.expect("Expected a response");
@@ -974,7 +974,7 @@ mod tests {
 
             let params = BstocksCorporateActionRecordsParams::builder(20,).last_time(1795593600000).last_id(123456).recv_window(5000).build().unwrap();
 
-            let resp_json: Value = serde_json::from_str(r#"{"items":[{"id":123456,"userId":100001,"assetCode":"EQ_AAPL","eventType":"FORWARD_SPLIT","amount":"10.50000000","dbModifyTime":1795593600000}],"nextTime":1795593600000,"nextId":123456}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let resp_json: Value = serde_json::from_str(r#"{"items":[{"id":123456,"userId":100001,"assetCode":"AAPLB","eventType":"FORWARD_SPLIT","amount":"10.50000000","dbModifyTime":1795593600000}],"nextTime":1795593600000,"nextId":123456}"#).unwrap_or_else(|_| serde_json::json!({}));
             let expected_response : models::BstocksCorporateActionRecordsResponse = serde_json::from_value(resp_json.clone()).expect("should parse into models::BstocksCorporateActionRecordsResponse");
 
             let resp = client.bstocks_corporate_action_records(params).await.expect("Expected a response");

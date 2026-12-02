@@ -4,9 +4,7 @@ use tracing::info;
 
 use binance_sdk::config::ConfigurationRestApi;
 use binance_sdk::logger;
-use binance_sdk::margin_trading::{
-    MarginTradingRestApi, rest_api::KeepaliveUserDataStreamV2Params,
-};
+use binance_sdk::margin_trading::MarginTradingRestApi;
 
 #[tokio::main]
 async fn main() -> Result<()> {
@@ -26,13 +24,9 @@ async fn main() -> Result<()> {
     // Create the MarginTrading REST API client
     let rest_client = MarginTradingRestApi::production(rest_conf);
 
-    // Setup the API parameters
-    let params =
-        KeepaliveUserDataStreamV2Params::builder("listen_key_example".to_string()).build()?;
-
     // Make the API call
     let response = rest_client
-        .keepalive_user_data_stream_v2(params)
+        .keepalive_user_data_stream_v2()
         .await
         .context("keepalive_user_data_stream_v2 request failed")?;
 
