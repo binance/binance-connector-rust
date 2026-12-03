@@ -1,6 +1,6 @@
 [package]
 name = "binance-sdk"
-version = "81.0.0"
+version = "81.1.0"
 authors = [ "Binance" ]
 edition = "2024"
 resolver = "3"
@@ -2715,6 +2715,11 @@ required-features = [ "margin_trading" ]
 [[example]]
 name = "margin_trading_rest_api_account_api_get_summary_of_margin_account"
 path = "examples/margin_trading/rest_api/account_api/get_summary_of_margin_account.rs"
+required-features = [ "margin_trading" ]
+
+[[example]]
+name = "margin_trading_rest_api_account_api_query_cross_isolated_margin_capital_flow_v2"
+path = "examples/margin_trading/rest_api/account_api/query_cross_isolated_margin_capital_flow_v2.rs"
 required-features = [ "margin_trading" ]
 
 [[example]]

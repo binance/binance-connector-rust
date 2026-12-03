@@ -35,6 +35,9 @@ pub struct GetFlexibleLoanLiquidationHistoryResponseRowsInner {
     pub return_collateral_amount: Option<String>,
     #[serde(rename = "liquidationFee", skip_serializing_if = "Option::is_none")]
     pub liquidation_fee: Option<String>,
+    /// Coin in which the liquidation fee is charged. USDT for liquidations from 2026-12-10 onward; the collateral coin for earlier records.
+    #[serde(rename = "liquidationFeeCoin", skip_serializing_if = "Option::is_none")]
+    pub liquidation_fee_coin: Option<String>,
     #[serde(
         rename = "liquidationStartingPrice",
         skip_serializing_if = "Option::is_none"
@@ -60,6 +63,7 @@ impl GetFlexibleLoanLiquidationHistoryResponseRowsInner {
             liquidation_collateral_amount: None,
             return_collateral_amount: None,
             liquidation_fee: None,
+            liquidation_fee_coin: None,
             liquidation_starting_price: None,
             liquidation_starting_time: None,
             status: None,

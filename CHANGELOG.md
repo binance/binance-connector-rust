@@ -1,5 +1,43 @@
 # Changelog
 
+## 81.1.0 - 2026-12-03
+
+**Crypto Loan**
+
+### Changed (2)
+
+- Modified response for `get_flexible_loan_liquidation_history()` (`GET /sapi/v2/loan/flexible/liquidation/history`):
+  - `rows`.items: property `liquidationFeeCoin` added
+  - `rows`.items: item property `liquidationFeeCoin` added
+
+- Modified response field `rows`:
+  - items: property `liquidationFeeCoin` added
+  - items: item property `liquidationFeeCoin` added
+  - affected events:
+    - `getFlexibleLoanLiquidationHistoryResponse`
+
+**Derivatives Trading USDS Futures**
+
+### Changed (2)
+
+- Modified response for `trading_schedule()` (`GET /fapi/v1/tradingSchedule`):
+  - `marketSchedules`: property `TW_EQUITY` added
+
+- Modified response field `marketSchedules`:
+  - property `TW_EQUITY` added
+  - affected events:
+    - `tradingScheduleResponse`
+
+**Margin Trading**
+
+### Added (1)
+
+- `query_cross_isolated_margin_capital_flow_v2()` (`GET /sapi/v2/margin/capital-flow`)
+
+### Changed (1)
+
+- Added response schema `queryCrossIsolatedMarginCapitalFlowV2Response`
+
 ## 81.0.0 - 2026-12-02
 
 **Margin Trading**

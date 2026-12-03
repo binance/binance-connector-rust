@@ -57,6 +57,12 @@ pub trait AccountApi: Send + Sync {
     ) -> anyhow::Result<
         RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
     >;
+    async fn query_cross_isolated_margin_capital_flow_v2(
+        &self,
+        params: QueryCrossIsolatedMarginCapitalFlowV2Params,
+    ) -> anyhow::Result<
+        RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
+    >;
     async fn query_cross_margin_account_details(
         &self,
         params: QueryCrossMarginAccountDetailsParams,
@@ -174,6 +180,97 @@ impl std::str::FromStr for QueryCrossIsolatedMarginCapitalFlowTypeEnum {
             "SMALL_CONVERT" => Ok(Self::SmallConvert),
             other => Err(format!(
                 "invalid QueryCrossIsolatedMarginCapitalFlowTypeEnum: {}",
+                other
+            )
+            .into()),
+        }
+    }
+}
+
+#[allow(non_camel_case_types)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub enum QueryCrossIsolatedMarginCapitalFlowV2TypeEnum {
+    #[serde(rename = "TRANSFER")]
+    Transfer,
+    #[serde(rename = "BORROW")]
+    Borrow,
+    #[serde(rename = "REPAY")]
+    Repay,
+    #[serde(rename = "BUY_INCOME")]
+    BuyIncome,
+    #[serde(rename = "BUY_EXPENSE")]
+    BuyExpense,
+    #[serde(rename = "SELL_INCOME")]
+    SellIncome,
+    #[serde(rename = "SELL_EXPENSE")]
+    SellExpense,
+    #[serde(rename = "TRADING_COMMISSION")]
+    TradingCommission,
+    #[serde(rename = "BUY_LIQUIDATION")]
+    BuyLiquidation,
+    #[serde(rename = "SELL_LIQUIDATION")]
+    SellLiquidation,
+    #[serde(rename = "REPAY_LIQUIDATION")]
+    RepayLiquidation,
+    #[serde(rename = "OTHER_LIQUIDATION")]
+    OtherLiquidation,
+    #[serde(rename = "LIQUIDATION_FEE")]
+    LiquidationFee,
+    #[serde(rename = "SMALL_BALANCE_CONVERT")]
+    SmallBalanceConvert,
+    #[serde(rename = "COMMISSION_RETURN")]
+    CommissionReturn,
+    #[serde(rename = "SMALL_CONVERT")]
+    SmallConvert,
+}
+
+impl QueryCrossIsolatedMarginCapitalFlowV2TypeEnum {
+    #[must_use]
+    pub fn as_str(&self) -> &'static str {
+        match self {
+            Self::Transfer => "TRANSFER",
+            Self::Borrow => "BORROW",
+            Self::Repay => "REPAY",
+            Self::BuyIncome => "BUY_INCOME",
+            Self::BuyExpense => "BUY_EXPENSE",
+            Self::SellIncome => "SELL_INCOME",
+            Self::SellExpense => "SELL_EXPENSE",
+            Self::TradingCommission => "TRADING_COMMISSION",
+            Self::BuyLiquidation => "BUY_LIQUIDATION",
+            Self::SellLiquidation => "SELL_LIQUIDATION",
+            Self::RepayLiquidation => "REPAY_LIQUIDATION",
+            Self::OtherLiquidation => "OTHER_LIQUIDATION",
+            Self::LiquidationFee => "LIQUIDATION_FEE",
+            Self::SmallBalanceConvert => "SMALL_BALANCE_CONVERT",
+            Self::CommissionReturn => "COMMISSION_RETURN",
+            Self::SmallConvert => "SMALL_CONVERT",
+        }
+    }
+}
+
+impl std::str::FromStr for QueryCrossIsolatedMarginCapitalFlowV2TypeEnum {
+    type Err = Box<dyn std::error::Error + Send + Sync>;
+
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "TRANSFER" => Ok(Self::Transfer),
+            "BORROW" => Ok(Self::Borrow),
+            "REPAY" => Ok(Self::Repay),
+            "BUY_INCOME" => Ok(Self::BuyIncome),
+            "BUY_EXPENSE" => Ok(Self::BuyExpense),
+            "SELL_INCOME" => Ok(Self::SellIncome),
+            "SELL_EXPENSE" => Ok(Self::SellExpense),
+            "TRADING_COMMISSION" => Ok(Self::TradingCommission),
+            "BUY_LIQUIDATION" => Ok(Self::BuyLiquidation),
+            "SELL_LIQUIDATION" => Ok(Self::SellLiquidation),
+            "REPAY_LIQUIDATION" => Ok(Self::RepayLiquidation),
+            "OTHER_LIQUIDATION" => Ok(Self::OtherLiquidation),
+            "LIQUIDATION_FEE" => Ok(Self::LiquidationFee),
+            "SMALL_BALANCE_CONVERT" => Ok(Self::SmallBalanceConvert),
+            "COMMISSION_RETURN" => Ok(Self::CommissionReturn),
+            "SMALL_CONVERT" => Ok(Self::SmallConvert),
+            other => Err(format!(
+                "invalid QueryCrossIsolatedMarginCapitalFlowV2TypeEnum: {}",
                 other
             )
             .into()),
@@ -396,6 +493,78 @@ impl QueryCrossIsolatedMarginCapitalFlowParams {
     #[must_use]
     pub fn builder() -> QueryCrossIsolatedMarginCapitalFlowParamsBuilder {
         QueryCrossIsolatedMarginCapitalFlowParamsBuilder::default()
+    }
+}
+/// Request parameters for the [`query_cross_isolated_margin_capital_flow_v2`] operation.
+///
+/// This struct holds all of the inputs you can pass when calling
+/// [`query_cross_isolated_margin_capital_flow_v2`](#method.query_cross_isolated_margin_capital_flow_v2).
+#[derive(Clone, Debug, Builder, Deserialize, Default)]
+#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
+pub struct QueryCrossIsolatedMarginCapitalFlowV2Params {
+    ///
+    /// The `asset` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "asset", default)]
+    pub asset: Option<String>,
+    /// Mandatory for Isolated data
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "symbol", default)]
+    pub symbol: Option<String>,
+    ///
+    /// The `r#type` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "type", default)]
+    pub r#type: Option<QueryCrossIsolatedMarginCapitalFlowV2TypeEnum>,
+    ///
+    /// The `start_time` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "startTime", default)]
+    pub start_time: Option<i64>,
+    ///
+    /// The `end_time` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "endTime", default)]
+    pub end_time: Option<i64>,
+    ///
+    /// The `from_id` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "fromId", default)]
+    pub from_id: Option<i64>,
+    ///
+    /// The `limit` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "limit", default)]
+    pub limit: Option<i64>,
+    ///
+    /// The `recv_window` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "recvWindow", default)]
+    pub recv_window: Option<i64>,
+}
+
+impl QueryCrossIsolatedMarginCapitalFlowV2Params {
+    /// Create a builder for [`query_cross_isolated_margin_capital_flow_v2`].
+    ///
+    #[must_use]
+    pub fn builder() -> QueryCrossIsolatedMarginCapitalFlowV2ParamsBuilder {
+        QueryCrossIsolatedMarginCapitalFlowV2ParamsBuilder::default()
     }
 }
 /// Request parameters for the [`query_cross_margin_account_details`] operation.
@@ -776,6 +945,74 @@ impl AccountApi for AccountApiClient {
         .await
     }
 
+    async fn query_cross_isolated_margin_capital_flow_v2(
+        &self,
+        params: QueryCrossIsolatedMarginCapitalFlowV2Params,
+    ) -> anyhow::Result<
+        RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
+    > {
+        let QueryCrossIsolatedMarginCapitalFlowV2Params {
+            asset,
+            symbol,
+            r#type,
+            start_time,
+            end_time,
+            from_id,
+            limit,
+            recv_window,
+        } = params;
+
+        let mut query_params = BTreeMap::new();
+        let body_params = BTreeMap::new();
+
+        if let Some(rw) = asset {
+            query_params.insert("asset".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = symbol {
+            query_params.insert("symbol".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = r#type {
+            query_params.insert("type".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = start_time {
+            query_params.insert("startTime".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = end_time {
+            query_params.insert("endTime".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = from_id {
+            query_params.insert("fromId".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = limit {
+            query_params.insert("limit".to_string(), json!(rw));
+        }
+
+        if let Some(rw) = recv_window {
+            query_params.insert("recvWindow".to_string(), json!(rw));
+        }
+
+        send_request::<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>(
+            &self.configuration,
+            "/sapi/v2/margin/capital-flow",
+            reqwest::Method::GET,
+            query_params,
+            body_params,
+            if HAS_TIME_UNIT {
+                self.configuration.time_unit
+            } else {
+                None
+            },
+            true,
+        )
+        .await
+    }
+
     async fn query_cross_margin_account_details(
         &self,
         params: QueryCrossMarginAccountDetailsParams,
@@ -1137,6 +1374,34 @@ mod tests {
         async fn query_cross_isolated_margin_capital_flow(
             &self,
             _params: QueryCrossIsolatedMarginCapitalFlowParams,
+        ) -> anyhow::Result<
+            RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
+        > {
+            if self.force_error {
+                return Err(ConnectorError::ConnectorClientError {
+                    msg: "ResponseError".to_string(),
+                    code: None,
+                    body: None,
+                }
+                .into());
+            }
+
+            let resp_json: Value = serde_json::from_str(r#"[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response : Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>");
+
+            let dummy = DummyRestApiResponse {
+                inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
+                status: 200,
+                headers: HashMap::new(),
+                rate_limits: None,
+            };
+
+            Ok(dummy.into())
+        }
+
+        async fn query_cross_isolated_margin_capital_flow_v2(
+            &self,
+            _params: QueryCrossIsolatedMarginCapitalFlowV2Params,
         ) -> anyhow::Result<
             RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
         > {
@@ -1698,6 +1963,61 @@ mod tests {
 
             match client
                 .query_cross_isolated_margin_capital_flow(params)
+                .await
+            {
+                Ok(_) => panic!("Expected an error"),
+                Err(err) => {
+                    assert_eq!(err.to_string(), "Connector client error: ResponseError");
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn query_cross_isolated_margin_capital_flow_v2_required_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockAccountApiClient { force_error: false };
+
+            let params = QueryCrossIsolatedMarginCapitalFlowV2Params::builder().build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>");
+
+            let resp = client.query_cross_isolated_margin_capital_flow_v2(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn query_cross_isolated_margin_capital_flow_v2_optional_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockAccountApiClient { force_error: false };
+
+            let params = QueryCrossIsolatedMarginCapitalFlowV2Params::builder().asset("USDT".to_string()).symbol("BTCUSDT".to_string()).r#type(QueryCrossIsolatedMarginCapitalFlowV2TypeEnum::Transfer).start_time(1623319461670).end_time(1641782889000).from_id(1).limit(500).recv_window(5000).build().unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>");
+
+            let resp = client.query_cross_isolated_margin_capital_flow_v2(params).await.expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn query_cross_isolated_margin_capital_flow_v2_response_error() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockAccountApiClient { force_error: true };
+
+            let params = QueryCrossIsolatedMarginCapitalFlowV2Params::builder()
+                .build()
+                .unwrap();
+
+            match client
+                .query_cross_isolated_margin_capital_flow_v2(params)
                 .await
             {
                 Ok(_) => panic!("Expected an error"),

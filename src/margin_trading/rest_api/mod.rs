@@ -369,7 +369,7 @@ impl RestApi {
 
     /// Query Cross Isolated Margin Capital Flow (`USER_DATA`)
     ///
-    /// Query Cross Isolated Margin Capital Flow
+    /// Query Cross Isolated Margin Capital Flow. This endpoint will be deprecated at a later date (date TBD). Please migrate to `GET /sapi/v2/margin/capital-flow`.
     ///
     /// Weight(IP): 100
     ///
@@ -437,6 +437,81 @@ impl RestApi {
     > {
         self.account_api_client
             .query_cross_isolated_margin_capital_flow(params)
+            .await
+    }
+
+    /// Query Cross Isolated Margin Capital Flow V2 (`USER_DATA`)
+    ///
+    /// Query Cross Isolated Margin Capital Flow. The request parameters and the response fields are the same as `GET /sapi/v1/margin/capital-flow`, and the response is sorted by `timestamp` in descending order. `v1` will be deprecated at a later date (date TBD); please migrate to `v2`.
+    ///
+    /// Weight(IP): 100
+    ///
+    /// Security Type: `USER_DATA`
+    ///
+    /// Notes:
+    /// - Only supports querying the data of the last 90 days
+    ///
+    /// - The time between startTime and endTime cannot be longer than 7 days.
+    ///
+    /// - If both startTime and endTime are omitted, the most recent 7 days are
+    /// queried (endTime defaults to the current time, and startTime to the
+    /// current time minus 7 days).
+    ///
+    /// - If startTime is provided without endTime, endTime defaults to
+    /// startTime plus 7 days.
+    ///
+    /// - If endTime is provided without startTime, startTime defaults to
+    /// endTime minus 7 days.
+    ///
+    /// - If fromId is set, the data with id > fromId within the queried time
+    /// range will be returned. Otherwise the latest data within that range will
+    /// be returned. fromId does not extend the time range; to retrieve older
+    /// records, move startTime and endTime backwards in windows of up to 7
+    /// days.
+    ///
+    /// - To query isolated data, Symbol needs to be entered.
+    ///
+    /// - The response is sorted by `timestamp` in descending order.
+    ///
+    /// # Arguments
+    ///
+    /// - `params`: [`QueryCrossIsolatedMarginCapitalFlowV2Params`]
+    ///   The parameters for this operation.
+    ///
+    /// # Returns
+    ///
+    /// [`RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>`] on success.
+    ///
+    /// # Errors
+    ///
+    /// This function will return an [`anyhow::Error`] if:
+    /// - the HTTP request fails
+    /// - any parameter is invalid
+    /// - the response cannot be parsed
+    /// - or one of the following occurs:
+    ///   - `RequiredError`
+    ///   - `ConnectorClientError`
+    ///   - `UnauthorizedError`
+    ///   - `ForbiddenError`
+    ///   - `TooManyRequestsError`
+    ///   - `RateLimitBanError`
+    ///   - `ServerError`
+    ///   - `NotFoundError`
+    ///   - `NetworkError`
+    ///   - `ConflictError`
+    ///   - `BadRequestError`
+    ///
+    ///
+    /// For full API details, see the [Binance API Documentation](https://developers.binance.com/en/docs/catalog/core-trading-margin-trading/api/rest-api/account#query-cross-isolated-margin-capital-flow-v2).
+    ///
+    pub async fn query_cross_isolated_margin_capital_flow_v2(
+        &self,
+        params: QueryCrossIsolatedMarginCapitalFlowV2Params,
+    ) -> anyhow::Result<
+        RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
+    > {
+        self.account_api_client
+            .query_cross_isolated_margin_capital_flow_v2(params)
             .await
     }
 
