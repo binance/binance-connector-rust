@@ -92,9 +92,11 @@ jobs:
           if [ "$TARGET" = "common" ]; then
             cargo clippy --all-targets --no-default-features --features "openssl-tls"
             cargo clippy --all-targets --no-default-features --features "rustls-tls"
+            cargo clippy --all-targets --no-default-features --features "rustls-tls-aws-lc-rs"
           else
             cargo clippy --all-targets --no-default-features --features "openssl-tls,$TARGET"
             cargo clippy --all-targets --no-default-features --features "rustls-tls,$TARGET"
+            cargo clippy --all-targets --no-default-features --features "rustls-tls-aws-lc-rs,$TARGET"
           fi
 
       - name: Test
@@ -103,7 +105,9 @@ jobs:
           if [ "$TARGET" = "common" ]; then
             cargo test --no-default-features --features "openssl-tls"
             cargo test --no-default-features --features "rustls-tls"
+            cargo test --no-default-features --features "rustls-tls-aws-lc-rs"
           else
             cargo test --no-default-features --features "openssl-tls,$TARGET" "$TARGET"
             cargo test --no-default-features --features "rustls-tls,$TARGET" "$TARGET"
+            cargo test --no-default-features --features "rustls-tls-aws-lc-rs,$TARGET" "$TARGET"
           fi
