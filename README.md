@@ -71,25 +71,25 @@ Add `binance-sdk` to your `Cargo.toml`, enabling only the features you need. For
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["derivatives_trading_usds_futures", "spot"] }
+binance-sdk = { version = "81.2.0", features = ["derivatives_trading_usds_futures", "spot"] }
 ```
 
 If you require all available connectors:
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["all"] }
+binance-sdk = { version = "81.2.0", features = ["all"] }
 ```
 
 ## TLS Backend Selection
 
-This library supports both **OpenSSL** (default) and **Rustls** backends.
+This library supports **OpenSSL** (default) and two **Rustls** backends (`ring` and `aws-lc-rs`). Exactly one TLS feature may be enabled.
 
 **Default (OpenSSL):** Standard installation uses OpenSSL. This requires OpenSSL development headers to be installed on your system.
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["spot"] }
+binance-sdk = { version = "81.2.0", features = ["spot"] }
 ```
 
 **Using Rustls (Pure Rust):** To use rustls (useful for cross-compilation or avoiding C-dependencies), you must disable default features and enable rustls-tls.
@@ -98,7 +98,14 @@ Note: Private key signing features currently require the openssl-tls feature.
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", default-features = false, features = ["rustls-tls", "spot"] }
+binance-sdk = { version = "81.2.0", default-features = false, features = ["rustls-tls", "spot"] }
+```
+
+**Rustls with aws-lc-rs (post-quantum key exchange, no system OpenSSL):** `rustls-tls` uses the `ring` provider, which has no post-quantum key exchange. Enable `rustls-tls-aws-lc-rs` instead to use the `aws-lc-rs` provider (X25519MLKEM768). It cannot be combined with `rustls-tls` or `openssl-tls`.
+
+```toml
+[dependencies]
+binance-sdk = { version = "81.2.0", default-features = false, features = ["rustls-tls-aws-lc-rs", "spot"] }
 ```
 
 ## Contributing

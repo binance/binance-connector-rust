@@ -1,5 +1,16 @@
 # Changelog
 
+## 81.2.0 - 2026-12-08
+
+### Added (1)
+
+- `rustls-tls-aws-lc-rs` feature: rustls with the `aws-lc-rs` provider (post-quantum key exchange, no system OpenSSL) for REST and WebSocket. Mutually exclusive with `openssl-tls` and `rustls-tls`.
+
+### Fixed (2)
+
+- REST `418`/`429` responses now always return `RateLimitBanError`/`TooManyRequestsError` with `retry_after` from the `Retry-After` header, even when the response body is truncated, stalled (read is capped at 1s) or undecodable. Body-derived `code`/`body` are best-effort. These statuses are no longer retried.
+- `tokio-tungstenite/native-tls` is no longer enabled unconditionally. With `rustls-tls`, `native-tls`/OpenSSL are no longer compiled and WebSocket connections use rustls.
+
 ## 81.1.0 - 2026-12-03
 
 **Crypto Loan**

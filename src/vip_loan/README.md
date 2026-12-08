@@ -33,7 +33,7 @@ Enable the `vip_loan` feature in your `Cargo.toml` under `binance-sdk`:
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["vip_loan"] }
+binance-sdk = { version = "81.2.0", features = ["vip_loan"] }
 ```
 
 In your code, import the `vip_loan` client:

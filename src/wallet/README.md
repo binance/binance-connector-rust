@@ -41,7 +41,7 @@ Enable the `wallet` feature in your `Cargo.toml` under `binance-sdk`:
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["wallet"] }
+binance-sdk = { version = "81.2.0", features = ["wallet"] }
 ```
 
 In your code, import the `wallet` client:

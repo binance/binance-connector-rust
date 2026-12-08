@@ -34,7 +34,7 @@ Enable the `stocks` feature in your `Cargo.toml` under `binance-sdk`:
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["stocks"] }
+binance-sdk = { version = "81.2.0", features = ["stocks"] }
 ```
 
 In your code, import the `stocks` client:

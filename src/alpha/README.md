@@ -35,7 +35,7 @@ Enable the `alpha` feature in your `Cargo.toml` under `binance-sdk`:
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["alpha"] }
+binance-sdk = { version = "81.2.0", features = ["alpha"] }
 ```
 
 In your code, import the `alpha` client:

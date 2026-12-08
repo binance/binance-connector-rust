@@ -216,7 +216,7 @@ pub struct ConfigurationRestApi {
     #[builder(setter(strip_option), default)]
     pub timestamp_provider: Option<TimestampProvider>,
 
-    #[builder(setter(skip))]
+    #[builder(setter(skip), default = "super::utils::default_client()")]
     pub(crate) client: Client,
 
     #[builder(setter(skip))]

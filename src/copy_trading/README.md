@@ -33,7 +33,7 @@ Enable the `copy_trading` feature in your `Cargo.toml` under `binance-sdk`:
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["copy_trading"] }
+binance-sdk = { version = "81.2.0", features = ["copy_trading"] }
 ```
 
 In your code, import the `copy_trading` client:

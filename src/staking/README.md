@@ -35,7 +35,7 @@ Enable the `staking` feature in your `Cargo.toml` under `binance-sdk`:
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["staking"] }
+binance-sdk = { version = "81.2.0", features = ["staking"] }
 ```
 
 In your code, import the `staking` client:

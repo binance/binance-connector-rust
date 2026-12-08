@@ -1,3 +1,13 @@
+#[cfg(all(feature = "rustls-tls", feature = "rustls-tls-aws-lc-rs"))]
+compile_error!(
+    "Feature 'rustls-tls' (ring) and 'rustls-tls-aws-lc-rs' cannot be enabled at the same time. Enable only one rustls provider."
+);
+
+#[cfg(all(feature = "openssl-tls", feature = "rustls-tls-aws-lc-rs"))]
+compile_error!(
+    "Feature 'openssl-tls' and 'rustls-tls-aws-lc-rs' cannot be enabled at the same time. Please use '--no-default-features' and enable only one backend."
+);
+
 #[cfg(all(feature = "openssl-tls", feature = "rustls-tls"))]
 compile_error!(
     "Feature 'openssl-tls' and 'rustls-tls' cannot be enabled at the same time. Please use '--no-default-features' and enable only one backend."

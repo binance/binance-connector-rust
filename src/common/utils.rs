@@ -374,6 +374,24 @@ impl SignatureGenerator {
     }
 }
 
+/// Installs the `aws-lc-rs` rustls provider as process default when none is set.
+///
+/// reqwest's `*-no-provider` rustls features panic without a default provider.
+/// An already-installed provider (`install_default` returns `Err`) is kept.
+#[cfg(feature = "rustls-tls-aws-lc-rs")]
+fn ensure_crypto_provider() {
+    let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
+}
+
+#[cfg(not(feature = "rustls-tls-aws-lc-rs"))]
+fn ensure_crypto_provider() {}
+
+/// Placeholder client for builder-skipped `client` fields; replaced in `build()`.
+pub(crate) fn default_client() -> Client {
+    ensure_crypto_provider();
+    Client::new()
+}
+
 /// Builds a reqwest HTTP client with configurable timeout, keep-alive, proxy, and custom agent settings.
 ///
 /// # Arguments
@@ -403,6 +421,7 @@ pub fn build_client(
     proxy: Option<&ProxyConfig>,
     agent: Option<HttpAgent>,
 ) -> Client {
+    ensure_crypto_provider();
     let builder = Client::builder().timeout(Duration::from_millis(timeout));
 
     let mut builder = if keep_alive {
@@ -748,6 +767,63 @@ where
     rate_limits
 }
 
+/// Upper bound for reading the body of a 418/429 response.
+const RATE_LIMIT_BODY_TIMEOUT: Duration = Duration::from_secs(1);
+
+/// Builds the typed error for a 418/429 response.
+async fn rate_limit_error(
+    status: u16,
+    response: reqwest::Response,
+    headers_map: &HashMap<String, String>,
+) -> ConnectorError {
+    let is_gzip = headers_map
+        .get("content-encoding")
+        .is_some_and(|enc| enc.to_lowercase().contains("gzip"));
+    let content = match tokio::time::timeout(RATE_LIMIT_BODY_TIMEOUT, response.bytes()).await {
+        Ok(Ok(raw)) if is_gzip => {
+            let mut text = String::new();
+            GzDecoder::new(&raw[..])
+                .read_to_string(&mut text)
+                .ok()
+                .map(|_| text)
+        }
+        Ok(Ok(raw)) => String::from_utf8(raw.to_vec()).ok(),
+        _ => None,
+    };
+
+    let body = content
+        .as_deref()
+        .and_then(|c| serde_json::from_str::<serde_json::Value>(c).ok());
+    let code = body
+        .as_ref()
+        .and_then(|v| v.get("code"))
+        .and_then(serde_json::Value::as_i64);
+    let msg = body
+        .as_ref()
+        .and_then(|v| v.get("msg"))
+        .and_then(|m| m.as_str())
+        .map(str::to_string)
+        .or(content.filter(|c| !c.is_empty()))
+        .unwrap_or_else(|| format!("HTTP {status} (response body unavailable)"));
+    let retry_after = parse_retry_after_header(headers_map);
+
+    if status == 418 {
+        ConnectorError::RateLimitBanError {
+            msg,
+            code,
+            retry_after,
+            body,
+        }
+    } else {
+        ConnectorError::TooManyRequestsError {
+            msg,
+            code,
+            retry_after,
+            body,
+        }
+    }
+}
+
 /// Extracts the `Retry-After` header as a number of seconds.
 pub(crate) fn parse_retry_after_header<S>(headers: &HashMap<String, String, S>) -> Option<u32>
 where
@@ -815,6 +891,10 @@ pub async fn http_request<T: DeserializeOwned + Send + 'static>(
                     .iter()
                     .map(|(k, v)| (k.to_string(), v.to_str().unwrap_or("").to_string()))
                     .collect();
+
+                if matches!(status.as_u16(), 418 | 429) {
+                    return Err(rate_limit_error(status.as_u16(), response, &headers_map).await);
+                }
 
                 let raw_bytes = match response.bytes().await {
                     Ok(b) => b,
@@ -906,22 +986,6 @@ pub async fn http_request<T: DeserializeOwned + Send + 'static>(
                             return Err(ConnectorError::ConflictError {
                                 msg: err_msg,
                                 code: err_code,
-                                body,
-                            });
-                        }
-                        418 => {
-                            return Err(ConnectorError::RateLimitBanError {
-                                msg: err_msg,
-                                code: err_code,
-                                retry_after: parse_retry_after_header(&headers_map),
-                                body,
-                            });
-                        }
-                        429 => {
-                            return Err(ConnectorError::TooManyRequestsError {
-                                msg: err_msg,
-                                code: err_code,
-                                retry_after: parse_retry_after_header(&headers_map),
                                 body,
                             });
                         }
@@ -1558,6 +1622,7 @@ mod tests {
 
         #[test]
         fn build_user_agent_contains_crate_product_and_rust_info() {
+            let _guard = ENV_LOCK.lock().unwrap();
             let product = "product";
             let user_agent = build_user_agent(product);
 
@@ -1590,6 +1655,7 @@ mod tests {
 
         #[test]
         fn build_user_agent_is_deterministic() {
+            let _guard = ENV_LOCK.lock().unwrap();
             let product = "product";
             let user_agent1 = build_user_agent(product);
             let user_agent2 = build_user_agent(product);
@@ -2958,6 +3024,61 @@ mod tests {
                 }
 
                 mock.assert();
+            });
+        }
+
+        #[test]
+        fn http_request_rate_limit_keeps_retry_after_on_broken_body() {
+            use tokio::io::{AsyncReadExt, AsyncWriteExt};
+            TOKIO_SHARED_RT.block_on(async {
+                for status in [429u16, 418] {
+                    for stall in [false, true] {
+                        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+                        let addr = listener.local_addr().unwrap();
+                        let server = tokio::spawn(async move {
+                            let (mut socket, _) = listener.accept().await.unwrap();
+                            let mut request = Vec::new();
+                            while !request.ends_with(b"\r\n\r\n") {
+                                request.push(socket.read_u8().await.unwrap());
+                            }
+                            let reply = format!(
+                                "HTTP/1.1 {status} Fixture\r\nContent-Type: application/json\r\nContent-Length: 1024\r\nRetry-After: 7\r\nConnection: close\r\n\r\n{{"
+                            );
+                            socket.write_all(reply.as_bytes()).await.unwrap();
+                            if stall {
+                                std::future::pending::<()>().await;
+                            }
+                            socket.shutdown().await.unwrap();
+                        });
+
+                        let client = Client::builder()
+                            .no_proxy()
+                            .timeout(std::time::Duration::from_secs(30))
+                            .build()
+                            .unwrap();
+                        let req = client
+                            .request(Method::GET, format!("http://{addr}/x"))
+                            .build()
+                            .unwrap();
+                        let mut cfg = make_config(&format!("http://{addr}"));
+                        cfg.retries = 3;
+
+                        let started = std::time::Instant::now();
+                        let Err(err) = http_request::<Dummy>(req, &cfg).await else {
+                            panic!("expected error");
+                        };
+                        server.abort();
+
+                        assert!(started.elapsed() < std::time::Duration::from_secs(5), "stall={stall}");
+                        match (status, &err) {
+                            (429, ConnectorError::TooManyRequestsError { retry_after, .. })
+                            | (418, ConnectorError::RateLimitBanError { retry_after, .. }) => {
+                                assert_eq!(*retry_after, Some(7));
+                            }
+                            _ => panic!("HTTP {status} stall={stall}: {err:?}"),
+                        }
+                    }
+                }
             });
         }
 

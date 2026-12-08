@@ -33,7 +33,7 @@ Enable the `dual_investment` feature in your `Cargo.toml` under `binance-sdk`:
 
 ```toml
 [dependencies]
-binance-sdk = { version = "78.3.0", features = ["dual_investment"] }
+binance-sdk = { version = "81.2.0", features = ["dual_investment"] }
 ```
 
 In your code, import the `dual_investment` client:
