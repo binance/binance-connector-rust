@@ -442,7 +442,7 @@ impl RestApi {
 
     /// Query Cross Isolated Margin Capital Flow V2 (`USER_DATA`)
     ///
-    /// Query Cross Isolated Margin Capital Flow. The request parameters and the response fields are the same as `GET /sapi/v1/margin/capital-flow`, and the response is sorted by `timestamp` in descending order. `v1` will be deprecated at a later date (date TBD); please migrate to `v2`.
+    /// Query Cross Isolated Margin Capital Flow. The response is sorted by `id` in descending order. `v1` will be deprecated at a later date (date TBD); please migrate to `v2`.
     ///
     /// Weight(IP): 100
     ///
@@ -463,15 +463,15 @@ impl RestApi {
     /// - If endTime is provided without startTime, startTime defaults to
     /// endTime minus 7 days.
     ///
-    /// - If fromId is set, the data with id > fromId within the queried time
-    /// range will be returned. Otherwise the latest data within that range will
-    /// be returned. fromId does not extend the time range; to retrieve older
-    /// records, move startTime and endTime backwards in windows of up to 7
-    /// days.
+    /// - If fromId is set, the data with id < fromId within the queried time
+    /// range will be returned, sorted by id in descending order. Otherwise the
+    /// latest data within that range will be returned. fromId does not extend
+    /// the time range; to retrieve older records, move startTime and endTime
+    /// backwards in windows of up to 7 days.
     ///
     /// - To query isolated data, Symbol needs to be entered.
     ///
-    /// - The response is sorted by `timestamp` in descending order.
+    /// - The response is sorted by `id` in descending order.
     ///
     /// # Arguments
     ///
@@ -480,7 +480,7 @@ impl RestApi {
     ///
     /// # Returns
     ///
-    /// [`RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>`] on success.
+    /// [`RestApiResponse<models::QueryCrossIsolatedMarginCapitalFlowV2Response>`] on success.
     ///
     /// # Errors
     ///
@@ -507,9 +507,8 @@ impl RestApi {
     pub async fn query_cross_isolated_margin_capital_flow_v2(
         &self,
         params: QueryCrossIsolatedMarginCapitalFlowV2Params,
-    ) -> anyhow::Result<
-        RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
-    > {
+    ) -> anyhow::Result<RestApiResponse<models::QueryCrossIsolatedMarginCapitalFlowV2Response>>
+    {
         self.account_api_client
             .query_cross_isolated_margin_capital_flow_v2(params)
             .await

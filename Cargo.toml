@@ -1,6 +1,6 @@
 [package]
 name = "binance-sdk"
-version = "81.2.0"
+version = "82.0.0"
 authors = [ "Binance" ]
 edition = "2024"
 resolver = "3"
@@ -100,7 +100,14 @@ once_cell = "1.21"
   [dependencies.reqwest]
   version = "^0.12"
   default-features = false
-  features = [ "json", "multipart", "blocking", "charset", "http2", "system-proxy" ]
+  features = [
+  "json",
+  "multipart",
+  "blocking",
+  "charset",
+  "http2",
+  "system-proxy"
+]
 
   [dependencies.reqwest-middleware]
   version = "^0.3"

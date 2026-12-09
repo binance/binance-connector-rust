@@ -60,9 +60,7 @@ pub trait AccountApi: Send + Sync {
     async fn query_cross_isolated_margin_capital_flow_v2(
         &self,
         params: QueryCrossIsolatedMarginCapitalFlowV2Params,
-    ) -> anyhow::Result<
-        RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
-    >;
+    ) -> anyhow::Result<RestApiResponse<models::QueryCrossIsolatedMarginCapitalFlowV2Response>>;
     async fn query_cross_margin_account_details(
         &self,
         params: QueryCrossMarginAccountDetailsParams,
@@ -948,9 +946,8 @@ impl AccountApi for AccountApiClient {
     async fn query_cross_isolated_margin_capital_flow_v2(
         &self,
         params: QueryCrossIsolatedMarginCapitalFlowV2Params,
-    ) -> anyhow::Result<
-        RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
-    > {
+    ) -> anyhow::Result<RestApiResponse<models::QueryCrossIsolatedMarginCapitalFlowV2Response>>
+    {
         let QueryCrossIsolatedMarginCapitalFlowV2Params {
             asset,
             symbol,
@@ -997,7 +994,7 @@ impl AccountApi for AccountApiClient {
             query_params.insert("recvWindow".to_string(), json!(rw));
         }
 
-        send_request::<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>(
+        send_request::<models::QueryCrossIsolatedMarginCapitalFlowV2Response>(
             &self.configuration,
             "/sapi/v2/margin/capital-flow",
             reqwest::Method::GET,
@@ -1402,9 +1399,8 @@ mod tests {
         async fn query_cross_isolated_margin_capital_flow_v2(
             &self,
             _params: QueryCrossIsolatedMarginCapitalFlowV2Params,
-        ) -> anyhow::Result<
-            RestApiResponse<Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>>,
-        > {
+        ) -> anyhow::Result<RestApiResponse<models::QueryCrossIsolatedMarginCapitalFlowV2Response>>
+        {
             if self.force_error {
                 return Err(ConnectorError::ConnectorClientError {
                     msg: "ResponseError".to_string(),
@@ -1414,8 +1410,11 @@ mod tests {
                 .into());
             }
 
-            let resp_json: Value = serde_json::from_str(r#"[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]"#).unwrap_or_else(|_| serde_json::json!({}));
-            let dummy_response : Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>");
+            let resp_json: Value = serde_json::from_str(r#"{"rows":[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}],"nextFromId":198349527891}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response: models::QueryCrossIsolatedMarginCapitalFlowV2Response =
+                serde_json::from_value(resp_json.clone()).expect(
+                    "should parse into models::QueryCrossIsolatedMarginCapitalFlowV2Response",
+                );
 
             let dummy = DummyRestApiResponse {
                 inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
@@ -1980,8 +1979,8 @@ mod tests {
 
             let params = QueryCrossIsolatedMarginCapitalFlowV2Params::builder().build().unwrap();
 
-            let resp_json: Value = serde_json::from_str(r#"[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]"#).unwrap_or_else(|_| serde_json::json!({}));
-            let expected_response : Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>");
+            let resp_json: Value = serde_json::from_str(r#"{"rows":[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}],"nextFromId":198349527891}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : models::QueryCrossIsolatedMarginCapitalFlowV2Response = serde_json::from_value(resp_json.clone()).expect("should parse into models::QueryCrossIsolatedMarginCapitalFlowV2Response");
 
             let resp = client.query_cross_isolated_margin_capital_flow_v2(params).await.expect("Expected a response");
             let data_future = resp.data();
@@ -1997,8 +1996,8 @@ mod tests {
 
             let params = QueryCrossIsolatedMarginCapitalFlowV2Params::builder().asset("USDT".to_string()).symbol("BTCUSDT".to_string()).r#type(QueryCrossIsolatedMarginCapitalFlowV2TypeEnum::Transfer).start_time(1623319461670).end_time(1641782889000).from_id(1).limit(500).recv_window(5000).build().unwrap();
 
-            let resp_json: Value = serde_json::from_str(r#"[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}]"#).unwrap_or_else(|_| serde_json::json!({}));
-            let expected_response : Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner> = serde_json::from_value(resp_json.clone()).expect("should parse into Vec<models::QueryCrossIsolatedMarginCapitalFlowResponseInner>");
+            let resp_json: Value = serde_json::from_str(r#"{"rows":[{"id":123456,"tranId":123123,"timestamp":1691116657000,"asset":"USDT","symbol":"BTCUSDT","type":"BORROW","amount":"101","note":"INSTITUTIONAL_LOAN_TRANSFER"}],"nextFromId":198349527891}"#).unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response : models::QueryCrossIsolatedMarginCapitalFlowV2Response = serde_json::from_value(resp_json.clone()).expect("should parse into models::QueryCrossIsolatedMarginCapitalFlowV2Response");
 
             let resp = client.query_cross_isolated_margin_capital_flow_v2(params).await.expect("Expected a response");
             let data_future = resp.data();

@@ -38,7 +38,7 @@ pub struct QueryCrossIsolatedMarginCapitalFlowResponseInner {
     /// amount.
     #[serde(rename = "amount", skip_serializing_if = "Option::is_none")]
     pub amount: Option<String>,
-    /// note.
+    /// Note. Only returned when applicable; absent otherwise.
     #[serde(rename = "note", skip_serializing_if = "Option::is_none")]
     pub note: Option<String>,
 }
