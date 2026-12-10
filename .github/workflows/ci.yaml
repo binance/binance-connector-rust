@@ -16,7 +16,7 @@ jobs:
       modified_targets: ${{ steps.filter.outputs.modified_targets }}
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v5.1.0
         with:
           fetch-depth: 2 
           persist-credentials: false
@@ -61,19 +61,19 @@ jobs:
       max-parallel: 1
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v5.1.0
         with:
           persist-credentials: false
 
       - name: Set up Rust ${{ matrix.rust-version }}
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+        uses: actions-rust-lang/setup-rust-toolchain@v1.17.0
         with:
           toolchain: ${{ matrix.rust-version }}
           components: rustfmt, clippy
           rustflags: ""
 
       - name: Cache cargo registry & build
-        uses: actions/cache@v3
+        uses: actions/cache@v3.5.0
         with:
           path: |
             ~/.cargo/registry
