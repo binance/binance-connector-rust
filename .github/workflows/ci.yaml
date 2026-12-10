@@ -6,6 +6,9 @@ on:
       - rc-**
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   detect-targets:
     runs-on: ubuntu-latest
@@ -16,6 +19,7 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 2 
+          persist-credentials: false
 
       - name: Detect modified targets
         id: filter
@@ -58,6 +62,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          persist-credentials: false
 
       - name: Set up Rust ${{ matrix.rust-version }}
         uses: actions-rust-lang/setup-rust-toolchain@v1
