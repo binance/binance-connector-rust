@@ -8,14 +8,18 @@ on:
       - 'Cargo.toml'
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v5.1.0
         with:
           fetch-depth: 0
+          persist-credentials: false
     
       - name: Compare versions
         id: version
@@ -29,14 +33,14 @@ jobs:
           fi
 
       - name: Set up Rust
-        uses: actions-rust-lang/setup-rust-toolchain@v1
+        uses: actions-rust-lang/setup-rust-toolchain@v1.17.0
         with:
           toolchain: 1.90.0
           components: rustfmt, clippy
           rustflags: ""
 
       - name: Cache cargo registry & build
-        uses: actions/cache@v4
+        uses: actions/cache@v4.3.0
         with:
           path: |
             ~/.cargo/registry
