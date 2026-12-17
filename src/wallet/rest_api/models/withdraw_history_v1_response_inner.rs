@@ -31,7 +31,7 @@ pub struct WithdrawHistoryV1ResponseInner {
     pub transaction_fee: Option<String>,
     #[serde(rename = "coin", skip_serializing_if = "Option::is_none")]
     pub coin: Option<String>,
-    /// Capital withdrawal status, only available for sAPI requests
+    /// Capital withdrawal status, only available for sAPI requests. 0: Email Sent, 1: Cancelled, 2: Awaiting Approval, 3: Rejected, 4: Processing, 6: Completed, 7: Pending Top-Up
     #[serde(rename = "withdrawalStatus", skip_serializing_if = "Option::is_none")]
     pub withdrawal_status: Option<i64>,
     /// Travel rule status.

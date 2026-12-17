@@ -37,6 +37,8 @@ pub mod asset_dividend_record_response_rows_inner;
 pub use self::asset_dividend_record_response_rows_inner::AssetDividendRecordResponseRowsInner;
 pub mod broker_withdraw_response;
 pub use self::broker_withdraw_response::BrokerWithdrawResponse;
+pub mod cancel_withdraw_response;
+pub use self::cancel_withdraw_response::CancelWithdrawResponse;
 pub mod check_questionnaire_requirements_response;
 pub use self::check_questionnaire_requirements_response::CheckQuestionnaireRequirementsResponse;
 pub mod daily_account_snapshot_response;

@@ -1,6 +1,6 @@
 [package]
 name = "binance-sdk"
-version = "83.0.0"
+version = "83.1.0"
 authors = [ "Binance" ]
 edition = "2024"
 resolver = "3"
@@ -5038,6 +5038,11 @@ required-features = [ "wallet" ]
 [[example]]
 name = "wallet_rest_api_capital_api_all_coins_information"
 path = "examples/wallet/rest_api/capital_api/all_coins_information.rs"
+required-features = [ "wallet" ]
+
+[[example]]
+name = "wallet_rest_api_capital_api_cancel_withdraw"
+path = "examples/wallet/rest_api/capital_api/cancel_withdraw.rs"
 required-features = [ "wallet" ]
 
 [[example]]

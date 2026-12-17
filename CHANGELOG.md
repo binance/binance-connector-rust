@@ -1,5 +1,17 @@
 # Changelog
 
+## 83.1.0 - 2026-12-17
+
+**Wallet**
+
+### Added (1)
+
+- `cancel_withdraw()` (`POST /sapi/v1/capital/withdraw/cancel`)
+
+### Changed (1)
+
+- Added response schema `cancelWithdrawResponse`
+
 ## 83.0.0 - 2026-12-11
 
 **Margin Trading**

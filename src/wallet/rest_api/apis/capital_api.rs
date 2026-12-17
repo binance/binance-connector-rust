@@ -35,6 +35,10 @@ pub trait CapitalApi: Send + Sync {
         &self,
         params: AllCoinsInformationParams,
     ) -> anyhow::Result<RestApiResponse<Vec<models::AllCoinsInformationResponseInner>>>;
+    async fn cancel_withdraw(
+        &self,
+        params: CancelWithdrawParams,
+    ) -> anyhow::Result<RestApiResponse<models::CancelWithdrawResponse>>;
     async fn deposit_address(
         &self,
         params: DepositAddressParams,
@@ -147,6 +151,40 @@ impl AllCoinsInformationParams {
     #[must_use]
     pub fn builder() -> AllCoinsInformationParamsBuilder {
         AllCoinsInformationParamsBuilder::default()
+    }
+}
+/// Request parameters for the [`cancel_withdraw`] operation.
+///
+/// This struct holds all of the inputs you can pass when calling
+/// [`cancel_withdraw`](#method.cancel_withdraw).
+#[derive(Clone, Debug, Builder, Deserialize)]
+#[builder(pattern = "owned", build_fn(error = "ParamBuildError"))]
+pub struct CancelWithdrawParams {
+    /// Withdrawal id
+    ///
+    /// This field is **required.
+    #[builder(setter(into))]
+    #[serde(rename = "id")]
+    pub id: String,
+    ///
+    /// The `recv_window` parameter.
+    ///
+    /// This field is **optional.
+    #[builder(setter(into), default)]
+    #[serde(rename = "recvWindow", default)]
+    pub recv_window: Option<i64>,
+}
+
+impl CancelWithdrawParams {
+    /// Create a builder for [`cancel_withdraw`].
+    ///
+    /// Required parameters:
+    ///
+    /// * `id` — Withdrawal id
+    ///
+    #[must_use]
+    pub fn builder(id: String) -> CancelWithdrawParamsBuilder {
+        CancelWithdrawParamsBuilder::default().id(id)
     }
 }
 /// Request parameters for the [`deposit_address`] operation.
@@ -464,7 +502,7 @@ pub struct WithdrawHistoryParams {
     #[builder(setter(into), default)]
     #[serde(rename = "withdrawOrderId", default)]
     pub withdraw_order_id: Option<String>,
-    /// 0(0: Email Sent, 2: Awaiting Approval 3: Rejected 4: Processing 6: Completed)
+    /// 0(0: Email Sent, 1: Cancelled, 2: Awaiting Approval, 3: Rejected, 4: Processing, 6: Completed, 7: Pending Top-Up)
     ///
     /// This field is **optional.
     #[builder(setter(into), default)]
@@ -538,6 +576,37 @@ impl CapitalApi for CapitalApiClient {
             &self.configuration,
             "/sapi/v1/capital/config/getall",
             reqwest::Method::GET,
+            query_params,
+            body_params,
+            if HAS_TIME_UNIT {
+                self.configuration.time_unit
+            } else {
+                None
+            },
+            true,
+        )
+        .await
+    }
+
+    async fn cancel_withdraw(
+        &self,
+        params: CancelWithdrawParams,
+    ) -> anyhow::Result<RestApiResponse<models::CancelWithdrawResponse>> {
+        let CancelWithdrawParams { id, recv_window } = params;
+
+        let mut query_params = BTreeMap::new();
+        let body_params = BTreeMap::new();
+
+        query_params.insert("id".to_string(), json!(id));
+
+        if let Some(rw) = recv_window {
+            query_params.insert("recvWindow".to_string(), json!(rw));
+        }
+
+        send_request::<models::CancelWithdrawResponse>(
+            &self.configuration,
+            "/sapi/v1/capital/withdraw/cancel",
+            reqwest::Method::POST,
             query_params,
             body_params,
             if HAS_TIME_UNIT {
@@ -990,6 +1059,35 @@ mod tests {
             Ok(dummy.into())
         }
 
+        async fn cancel_withdraw(
+            &self,
+            _params: CancelWithdrawParams,
+        ) -> anyhow::Result<RestApiResponse<models::CancelWithdrawResponse>> {
+            if self.force_error {
+                return Err(ConnectorError::ConnectorClientError {
+                    msg: "ResponseError".to_string(),
+                    code: None,
+                    body: None,
+                }
+                .into());
+            }
+
+            let resp_json: Value = serde_json::from_str(r#"{"success":true}"#)
+                .unwrap_or_else(|_| serde_json::json!({}));
+            let dummy_response: models::CancelWithdrawResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelWithdrawResponse");
+
+            let dummy = DummyRestApiResponse {
+                inner: Box::new(move || Box::pin(async move { Ok(dummy_response) })),
+                status: 200,
+                headers: HashMap::new(),
+                rate_limits: None,
+            };
+
+            Ok(dummy.into())
+        }
+
         async fn deposit_address(
             &self,
             _params: DepositAddressParams,
@@ -1263,6 +1361,78 @@ mod tests {
             let params = AllCoinsInformationParams::builder().build().unwrap();
 
             match client.all_coins_information(params).await {
+                Ok(_) => panic!("Expected an error"),
+                Err(err) => {
+                    assert_eq!(err.to_string(), "Connector client error: ResponseError");
+                }
+            }
+        });
+    }
+
+    #[test]
+    fn cancel_withdraw_required_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockCapitalApiClient { force_error: false };
+
+            let params =
+                CancelWithdrawParams::builder("b6ae22b3aa844210a7041aee7589627c".to_string())
+                    .build()
+                    .unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"{"success":true}"#)
+                .unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response: models::CancelWithdrawResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelWithdrawResponse");
+
+            let resp = client
+                .cancel_withdraw(params)
+                .await
+                .expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn cancel_withdraw_optional_params_success() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockCapitalApiClient { force_error: false };
+
+            let params =
+                CancelWithdrawParams::builder("b6ae22b3aa844210a7041aee7589627c".to_string())
+                    .recv_window(5000)
+                    .build()
+                    .unwrap();
+
+            let resp_json: Value = serde_json::from_str(r#"{"success":true}"#)
+                .unwrap_or_else(|_| serde_json::json!({}));
+            let expected_response: models::CancelWithdrawResponse =
+                serde_json::from_value(resp_json.clone())
+                    .expect("should parse into models::CancelWithdrawResponse");
+
+            let resp = client
+                .cancel_withdraw(params)
+                .await
+                .expect("Expected a response");
+            let data_future = resp.data();
+            let actual_response = data_future.await.unwrap();
+            assert_eq!(actual_response, expected_response);
+        });
+    }
+
+    #[test]
+    fn cancel_withdraw_response_error() {
+        TOKIO_SHARED_RT.block_on(async {
+            let client = MockCapitalApiClient { force_error: true };
+
+            let params =
+                CancelWithdrawParams::builder("b6ae22b3aa844210a7041aee7589627c".to_string())
+                    .build()
+                    .unwrap();
+
+            match client.cancel_withdraw(params).await {
                 Ok(_) => panic!("Expected an error"),
                 Err(err) => {
                     assert_eq!(err.to_string(), "Connector client error: ResponseError");

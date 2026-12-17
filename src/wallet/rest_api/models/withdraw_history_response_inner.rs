@@ -28,6 +28,7 @@ pub struct WithdrawHistoryResponseInner {
     pub transaction_fee: Option<String>,
     #[serde(rename = "coin", skip_serializing_if = "Option::is_none")]
     pub coin: Option<String>,
+    /// 0: Email Sent, 1: Cancelled, 2: Awaiting Approval, 3: Rejected, 4: Processing, 6: Completed, 7: Pending Top-Up
     #[serde(rename = "status", skip_serializing_if = "Option::is_none")]
     pub status: Option<i64>,
     #[serde(rename = "address", skip_serializing_if = "Option::is_none")]
